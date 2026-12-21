@@ -69,6 +69,13 @@ function section(dto: Api.AnswerSection): Section {
         path: text(s.path),
         operationId: text(s.operationId),
         mediaType: text(s.mediaType),
+        ...(s.description != null && { description: text(s.description) }),
+        ...(s.responses != null && {
+          responses: json(s.responses.additionalData ?? {}) as Record<string, JsonValue>,
+        }),
+        ...(s.parameters != null && {
+          parameters: s.parameters.map((p) => json(p.additionalData ?? {})),
+        }),
         requestSchema: json(s.requestSchema?.additionalData ?? {}) as Record<string, JsonValue>,
         referenceSchemas: json(s.referenceSchemas?.additionalData ?? {}) as Record<
           string,

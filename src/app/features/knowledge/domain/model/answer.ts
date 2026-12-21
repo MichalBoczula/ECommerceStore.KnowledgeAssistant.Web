@@ -33,6 +33,9 @@ export interface ContractSection extends SectionBase {
   path: string;
   operationId: string;
   mediaType: string;
+  description?: string;
+  responses?: Record<string, JsonValue>;
+  parameters?: JsonValue[];
   requestSchema: Record<string, JsonValue>;
   referenceSchemas: Record<string, JsonValue>;
   exampleRequest: JsonValue;

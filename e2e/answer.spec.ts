@@ -269,3 +269,37 @@ test('copies JSON without making another API call', async ({ page, context }) =>
   );
   expect(count()).toBe(1);
 });
+
+test('opens responses for a bodyless GET and preserves query parameters', async ({ page }) => {
+  const wire = sample();
+  Object.assign(contract(wire), {
+    method: 'GET',
+    path: '/mobile-phones',
+    operationId: 'GetMobilePhones',
+    description: 'List active phones.',
+    mediaType: '',
+    requestSchema: {},
+    exampleOrigin: 'unavailable',
+    exampleRequest: null,
+    exampleSchemaValid: null,
+    parameters: [{ name: 'amount', in: 'query', schema: { type: 'integer' } }],
+    responses: {
+      '200': { description: 'OK' },
+      '400': { description: 'Invalid amount' },
+      '500': { description: 'Internal error' },
+    },
+  });
+  await prepare(page, wire);
+  await ask(page);
+  await expect(page.getByText('List active phones.', { exact: true })).toBeVisible();
+  const responses = page.getByRole('tab', { name: 'Responses' });
+  await expect(responses).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Request schema' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
+  await expect(page.locator('ka-json-viewer pre')).toContainText('Invalid amount');
+  await responses.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Parameters' })).toBeFocused();
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
+  await expect(page.locator('ka-json-viewer pre')).toContainText('amount');
+  await noOverflow(page);
+});
