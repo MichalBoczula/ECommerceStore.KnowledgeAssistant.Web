@@ -40,11 +40,33 @@ function section(dto: Api.AnswerSection): Section {
       };
     case 'scenario': {
       const s = dto as Api.ScenarioSection;
+      const response = s.observedResponse;
+      if (
+        response &&
+        (!s.executionStatus ||
+          typeof response.statusCode !== 'number' ||
+          !Number.isInteger(response.statusCode) ||
+          response.statusCode < 100 ||
+          response.statusCode > 599)
+      )
+        invalid();
       return {
         ...common,
         type: 'scenario',
         content: text(s.content),
         executionStatus: s.executionStatus ?? null,
+        ...(response && {
+          observedResponse: {
+            operationId: text(response.operationId),
+            executionId: text(response.executionId),
+            attachment: text(response.attachment),
+            sha256: text(response.sha256),
+            statusCode: response.statusCode!,
+            mediaType: text(response.mediaType),
+            redacted: bool(response.redacted),
+            body: response.body == null ? null : json(response.body),
+          },
+        }),
       };
     }
     case 'validation': {
