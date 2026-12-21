@@ -156,6 +156,10 @@ export type Catalog_retrievalMode =
   (typeof Catalog_retrievalModeObject)[keyof typeof Catalog_retrievalModeObject];
 export interface ContractSection extends AnswerSection, Parsable {
   /**
+   * The description property
+   */
+  description?: string | null;
+  /**
    * The exampleOrigin property
    */
   exampleOrigin?: ContractSection_exampleOrigin | null;
@@ -180,6 +184,10 @@ export interface ContractSection extends AnswerSection, Parsable {
    */
   operationId?: string | null;
   /**
+   * The parameters property
+   */
+  parameters?: ContractSection_parameters[] | null;
+  /**
    * The path property
    */
   path?: string | null;
@@ -191,11 +199,17 @@ export interface ContractSection extends AnswerSection, Parsable {
    * The requestSchema property
    */
   requestSchema?: ContractSection_requestSchema | null;
+  /**
+   * The responses property
+   */
+  responses?: ContractSection_responses | null;
 }
 export type ContractSection_exampleOrigin =
   (typeof ContractSection_exampleOriginObject)[keyof typeof ContractSection_exampleOriginObject];
+export interface ContractSection_parameters extends AdditionalDataHolder, Parsable {}
 export interface ContractSection_referenceSchemas extends AdditionalDataHolder, Parsable {}
 export interface ContractSection_requestSchema extends AdditionalDataHolder, Parsable {}
+export interface ContractSection_responses extends AdditionalDataHolder, Parsable {}
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
@@ -271,6 +285,17 @@ export function createCatalogFromDiscriminatorValue(
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ContractSection_parameters}
+ */
+// @ts-ignore
+export function createContractSection_parametersFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoContractSection_parameters;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ContractSection_referenceSchemas}
  */
 // @ts-ignore
@@ -289,6 +314,17 @@ export function createContractSection_requestSchemaFromDiscriminatorValue(
   parseNode: ParseNode | undefined,
 ): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
   return deserializeIntoContractSection_requestSchema;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ContractSection_responses}
+ */
+// @ts-ignore
+export function createContractSection_responsesFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoContractSection_responses;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -567,6 +603,9 @@ export function deserializeIntoContractSection(
 ): Record<string, (node: ParseNode) => void> {
   return {
     ...deserializeIntoAnswerSection(contractSection),
+    description: (n) => {
+      contractSection.description = n.getStringValue();
+    },
     exampleOrigin: (n) => {
       contractSection.exampleOrigin = n.getEnumValue<ContractSection_exampleOrigin>(
         ContractSection_exampleOriginObject,
@@ -589,6 +628,11 @@ export function deserializeIntoContractSection(
     operationId: (n) => {
       contractSection.operationId = n.getStringValue();
     },
+    parameters: (n) => {
+      contractSection.parameters = n.getCollectionOfObjectValues<ContractSection_parameters>(
+        createContractSection_parametersFromDiscriminatorValue,
+      );
+    },
     path: (n) => {
       contractSection.path = n.getStringValue();
     },
@@ -602,7 +646,23 @@ export function deserializeIntoContractSection(
         createContractSection_requestSchemaFromDiscriminatorValue,
       );
     },
+    responses: (n) => {
+      contractSection.responses = n.getObjectValue<ContractSection_responses>(
+        createContractSection_responsesFromDiscriminatorValue,
+      );
+    },
   };
+}
+/**
+ * The deserialization information for the current model
+ * @param ContractSection_parameters The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoContractSection_parameters(
+  contractSection_parameters: Partial<ContractSection_parameters> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {};
 }
 /**
  * The deserialization information for the current model
@@ -623,6 +683,17 @@ export function deserializeIntoContractSection_referenceSchemas(
 // @ts-ignore
 export function deserializeIntoContractSection_requestSchema(
   contractSection_requestSchema: Partial<ContractSection_requestSchema> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {};
+}
+/**
+ * The deserialization information for the current model
+ * @param ContractSection_responses The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoContractSection_responses(
+  contractSection_responses: Partial<ContractSection_responses> | undefined = {},
 ): Record<string, (node: ParseNode) => void> {
   return {};
 }
@@ -1028,6 +1099,7 @@ export function serializeContractSection(
     return;
   }
   serializeAnswerSection(writer, contractSection, isSerializingDerivedType);
+  writer.writeStringValue('description', contractSection.description);
   writer.writeEnumValue<ContractSection_exampleOrigin>(
     'exampleOrigin',
     contractSection.exampleOrigin,
@@ -1037,6 +1109,11 @@ export function serializeContractSection(
   writer.writeStringValue('mediaType', contractSection.mediaType);
   writer.writeStringValue('method', contractSection.method);
   writer.writeStringValue('operationId', contractSection.operationId);
+  writer.writeCollectionOfObjectValues<ContractSection_parameters>(
+    'parameters',
+    contractSection.parameters,
+    serializeContractSection_parameters,
+  );
   writer.writeStringValue('path', contractSection.path);
   writer.writeObjectValue<ContractSection_referenceSchemas>(
     'referenceSchemas',
@@ -1048,6 +1125,28 @@ export function serializeContractSection(
     contractSection.requestSchema,
     serializeContractSection_requestSchema,
   );
+  writer.writeObjectValue<ContractSection_responses>(
+    'responses',
+    contractSection.responses,
+    serializeContractSection_responses,
+  );
+}
+/**
+ * Serializes information the current object
+ * @param ContractSection_parameters The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeContractSection_parameters(
+  writer: SerializationWriter,
+  contractSection_parameters: Partial<ContractSection_parameters> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!contractSection_parameters || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeAdditionalData(contractSection_parameters.additionalData);
 }
 /**
  * Serializes information the current object
@@ -1083,6 +1182,23 @@ export function serializeContractSection_requestSchema(
     return;
   }
   writer.writeAdditionalData(contractSection_requestSchema.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ContractSection_responses The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeContractSection_responses(
+  writer: SerializationWriter,
+  contractSection_responses: Partial<ContractSection_responses> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!contractSection_responses || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeAdditionalData(contractSection_responses.additionalData);
 }
 /**
  * Serializes information the current object

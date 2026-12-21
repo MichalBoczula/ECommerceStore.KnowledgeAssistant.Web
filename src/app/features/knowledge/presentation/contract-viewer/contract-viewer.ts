@@ -10,7 +10,7 @@ import {
 import { ContractSection } from '../../domain/model/answer';
 import { JsonViewer } from '../../../../shared/presentation/json-viewer/json-viewer';
 
-type ContractTab = 'example' | 'schema' | 'references';
+type ContractTab = 'responses' | 'parameters' | 'example' | 'schema' | 'references';
 let nextContract = 0;
 
 @Component({
@@ -27,7 +27,7 @@ export class ContractViewer implements OnChanges {
   references: unknown = {};
 
   ngOnChanges() {
-    this.active.set(this.hasExample() ? 'example' : 'schema');
+    this.active.set(this.tabs()[0]);
     this.references = { components: { schemas: this.section.referenceSchemas } };
   }
   hasExample() {
@@ -40,11 +40,14 @@ export class ContractViewer implements OnChanges {
     return Object.keys(this.section.referenceSchemas).length > 0;
   }
   tabs(): ContractTab[] {
-    return [
-      ...(this.hasExample() ? ['example' as const] : []),
-      'schema',
-      ...(this.hasReferences() ? ['references' as const] : []),
-    ];
+    const tabs: ContractTab[] = [];
+    if (this.hasExample()) tabs.push('example');
+    if (this.hasRequestBody()) tabs.push('schema');
+    if (Object.keys(this.section.responses ?? {}).length) tabs.push('responses');
+    if (this.section.parameters?.length) tabs.push('parameters');
+    if (!tabs.length) tabs.push('schema');
+    if (this.hasReferences()) tabs.push('references');
+    return tabs;
   }
   select(tab: ContractTab) {
     this.active.set(tab);

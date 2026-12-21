@@ -8,6 +8,9 @@
 <p class="operation-id">
   Operation <code>{{ section.operationId }}</code>
 </p>
+@if (section.description) {
+  <p>{{ section.description }}</p>
+}
 @if (!hasExample()) {
   <p class="contract-notice">
     {{
@@ -32,19 +35,51 @@
   >
     Example request
   </button>
-  <button
-    #tabButton
-    type="button"
-    role="tab"
-    data-tab="schema"
-    [id]="id + '-schema-tab'"
-    [attr.aria-controls]="id + '-schema-panel'"
-    [attr.aria-selected]="active() === 'schema'"
-    [tabIndex]="active() === 'schema' ? 0 : -1"
-    (click)="select('schema')"
-  >
-    Request schema
-  </button>
+  @if (tabs().includes('schema')) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      data-tab="schema"
+      [id]="id + '-schema-tab'"
+      [attr.aria-controls]="id + '-schema-panel'"
+      [attr.aria-selected]="active() === 'schema'"
+      [tabIndex]="active() === 'schema' ? 0 : -1"
+      (click)="select('schema')"
+    >
+      Request schema
+    </button>
+  }
+  @if (tabs().includes('responses')) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      data-tab="responses"
+      [id]="id + '-responses-tab'"
+      [attr.aria-controls]="id + '-responses-panel'"
+      [attr.aria-selected]="active() === 'responses'"
+      [tabIndex]="active() === 'responses' ? 0 : -1"
+      (click)="select('responses')"
+    >
+      Responses
+    </button>
+  }
+  @if (tabs().includes('parameters')) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      data-tab="parameters"
+      [id]="id + '-parameters-tab'"
+      [attr.aria-controls]="id + '-parameters-panel'"
+      [attr.aria-selected]="active() === 'parameters'"
+      [tabIndex]="active() === 'parameters' ? 0 : -1"
+      (click)="select('parameters')"
+    >
+      Parameters
+    </button>
+  }
   @if (hasReferences()) {
     <button
       #tabButton
@@ -106,6 +141,32 @@
     />
   }
 </div>
+@if (tabs().includes('responses')) {
+  <div
+    role="tabpanel"
+    [id]="id + '-responses-panel'"
+    [attr.aria-labelledby]="id + '-responses-tab'"
+    [hidden]="active() !== 'responses'"
+    tabindex="0"
+  >
+    @if (active() === 'responses') {
+      <ka-json-viewer [value]="section.responses" [label]="'Responses for ' + section.path" />
+    }
+  </div>
+}
+@if (tabs().includes('parameters')) {
+  <div
+    role="tabpanel"
+    [id]="id + '-parameters-panel'"
+    [attr.aria-labelledby]="id + '-parameters-tab'"
+    [hidden]="active() !== 'parameters'"
+    tabindex="0"
+  >
+    @if (active() === 'parameters') {
+      <ka-json-viewer [value]="section.parameters" [label]="'Parameters for ' + section.path" />
+    }
+  </div>
+}
 @if (hasReferences()) {
   <div
     role="tabpanel"
