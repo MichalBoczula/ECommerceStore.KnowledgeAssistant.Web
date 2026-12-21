@@ -417,6 +417,17 @@ export function createScenarioSectionFromDiscriminatorValue(
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ScenarioStep}
+ */
+// @ts-ignore
+export function createScenarioStepFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoScenarioStep;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Snapshot}
  */
 // @ts-ignore
@@ -435,6 +446,17 @@ export function createSourceFromDiscriminatorValue(
   parseNode: ParseNode | undefined,
 ): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
   return deserializeIntoSource;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {StepRow}
+ */
+// @ts-ignore
+export function createStepRowFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoStepRow;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -851,6 +873,9 @@ export function deserializeIntoScenarioSection(
     content: (n) => {
       scenarioSection.content = n.getStringValue();
     },
+    durationMs: (n) => {
+      scenarioSection.durationMs = n.getNumberValue();
+    },
     executionStatus: (n) => {
       scenarioSection.executionStatus = n.getStringValue();
     },
@@ -858,6 +883,46 @@ export function deserializeIntoScenarioSection(
       scenarioSection.observedResponse = n.getObjectValue<ObservedResponse>(
         createObservedResponseFromDiscriminatorValue,
       );
+    },
+    steps: (n) => {
+      scenarioSection.steps = n.getCollectionOfObjectValues<ScenarioStep>(
+        createScenarioStepFromDiscriminatorValue,
+      );
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
+ * @param ScenarioStep The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoScenarioStep(
+  scenarioStep: Partial<ScenarioStep> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    depth: (n) => {
+      scenarioStep.depth = n.getNumberValue() ?? 0;
+    },
+    docString: (n) => {
+      scenarioStep.docString = n.getStringValue();
+    },
+    durationMs: (n) => {
+      scenarioStep.durationMs = n.getNumberValue();
+    },
+    keyword: (n) => {
+      scenarioStep.keyword = n.getStringValue();
+    },
+    rows: (n) => {
+      scenarioStep.rows = n.getCollectionOfObjectValues<StepRow>(
+        createStepRowFromDiscriminatorValue,
+      );
+    },
+    status: (n) => {
+      scenarioStep.status = n.getStringValue();
+    },
+    text: (n) => {
+      scenarioStep.text = n.getStringValue();
     },
   };
 }
@@ -918,6 +983,21 @@ export function deserializeIntoSource(
     },
     url: (n) => {
       source.url = n.getStringValue();
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
+ * @param StepRow The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoStepRow(
+  stepRow: Partial<StepRow> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    cells: (n) => {
+      stepRow.cells = n.getCollectionOfPrimitiveValues<string>('string');
     },
   };
 }
@@ -1033,6 +1113,10 @@ export interface ScenarioSection extends AnswerSection, Parsable {
    */
   content?: string | null;
   /**
+   * The durationMs property
+   */
+  durationMs?: number | null;
+  /**
    * The executionStatus property
    */
   executionStatus?: string | null;
@@ -1040,6 +1124,40 @@ export interface ScenarioSection extends AnswerSection, Parsable {
    * Schema verified before redaction. The digest identifies the original attachment.
    */
   observedResponse?: ObservedResponse | null;
+  /**
+   * The steps property
+   */
+  steps?: ScenarioStep[] | null;
+}
+export interface ScenarioStep extends Parsable {
+  /**
+   * The depth property
+   */
+  depth?: number | null;
+  /**
+   * The docString property
+   */
+  docString?: string | null;
+  /**
+   * The durationMs property
+   */
+  durationMs?: number | null;
+  /**
+   * The keyword property
+   */
+  keyword?: string | null;
+  /**
+   * The rows property
+   */
+  rows?: StepRow[] | null;
+  /**
+   * The status property
+   */
+  status?: string | null;
+  /**
+   * The text property
+   */
+  text?: string | null;
 }
 /**
  * Serializes information the current object
@@ -1427,12 +1545,41 @@ export function serializeScenarioSection(
   }
   serializeAnswerSection(writer, scenarioSection, isSerializingDerivedType);
   writer.writeStringValue('content', scenarioSection.content);
+  writer.writeNumberValue('durationMs', scenarioSection.durationMs);
   writer.writeStringValue('executionStatus', scenarioSection.executionStatus);
   writer.writeObjectValue<ObservedResponse>(
     'observedResponse',
     scenarioSection.observedResponse,
     serializeObservedResponse,
   );
+  writer.writeCollectionOfObjectValues<ScenarioStep>(
+    'steps',
+    scenarioSection.steps,
+    serializeScenarioStep,
+  );
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param ScenarioStep The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeScenarioStep(
+  writer: SerializationWriter,
+  scenarioStep: Partial<ScenarioStep> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!scenarioStep || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeNumberValue('depth', scenarioStep.depth ?? 0);
+  writer.writeStringValue('docString', scenarioStep.docString);
+  writer.writeNumberValue('durationMs', scenarioStep.durationMs);
+  writer.writeStringValue('keyword', scenarioStep.keyword);
+  writer.writeCollectionOfObjectValues<StepRow>('rows', scenarioStep.rows, serializeStepRow);
+  writer.writeStringValue('status', scenarioStep.status);
+  writer.writeStringValue('text', scenarioStep.text);
 }
 /**
  * Serializes information the current object
@@ -1477,6 +1624,23 @@ export function serializeSource(
   writer.writeStringValue('snapshotId', source.snapshotId);
   writer.writeStringValue('title', source.title);
   writer.writeStringValue('url', source.url);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param StepRow The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeStepRow(
+  writer: SerializationWriter,
+  stepRow: Partial<StepRow> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!stepRow || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeCollectionOfPrimitiveValues<string>('cells', stepRow.cells);
 }
 /**
  * Serializes information the current object
@@ -1547,6 +1711,12 @@ export interface Source extends Parsable {
    * The url property
    */
   url?: string | null;
+}
+export interface StepRow extends Parsable {
+  /**
+   * The cells property
+   */
+  cells?: string[] | null;
 }
 export interface ValidationSection extends AnswerSection, Parsable {
   /**

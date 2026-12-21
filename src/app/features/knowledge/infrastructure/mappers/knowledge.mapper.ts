@@ -29,6 +29,10 @@ function json(value: unknown): JsonValue {
   }
   return invalid();
 }
+function milliseconds(value: unknown): number | null {
+  if (value == null) return null;
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : invalid();
+}
 function section(dto: Api.AnswerSection): Section {
   const common = { title: text(dto.title), sourceIds: strings(dto.sourceIds) };
   switch (dto.type) {
@@ -55,6 +59,19 @@ function section(dto: Api.AnswerSection): Section {
         type: 'scenario',
         content: text(s.content),
         executionStatus: s.executionStatus ?? null,
+        ...(s.executionStatus &&
+          s.durationMs != null && { durationMs: milliseconds(s.durationMs) }),
+        ...(s.steps && {
+          steps: s.steps.map((step) => ({
+            text: text(step.text),
+            keyword: step.keyword ?? null,
+            status: s.executionStatus ? (step.status ?? null) : null,
+            durationMs: s.executionStatus ? milliseconds(step.durationMs) : null,
+            depth: step.depth ?? 0,
+            rows: (step.rows ?? []).map((row) => strings(row.cells)),
+            docString: step.docString ?? null,
+          })),
+        }),
         ...(response && {
           observedResponse: {
             operationId: text(response.operationId),

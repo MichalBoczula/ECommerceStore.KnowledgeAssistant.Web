@@ -89,38 +89,7 @@
             <ka-contract-viewer [section]="section" />
           }
           @case ('scenario') {
-            <div class="scenario-meta">
-              <span class="badge" [class.observed]="!!section.executionStatus">
-                {{
-                  section.executionStatus
-                    ? 'Observed run: ' + section.executionStatus
-                    : 'Expected business behavior'
-                }}</span
-              >
-            </div>
-            @if (section.observedResponse; as response) {
-              <h4>Observed HTTP {{ response.statusCode }} · {{ response.operationId }}</h4>
-              <p class="prose">
-                {{ response.mediaType }} · Original response matched OpenAPI.
-                @if (response.redacted) {
-                  Some values are masked or omitted.
-                }
-              </p>
-              <ka-json-viewer
-                [value]="response.body"
-                [label]="'Observed response for ' + response.operationId"
-              />
-              <details>
-                <summary>Allure execution and attachment</summary>
-                <pre class="scenario">
-Run {{ response.executionId }}
-File {{ response.attachment }}
-SHA-256 {{ response.sha256 }}</pre>
-                <pre class="scenario">{{ section.content }}</pre>
-              </details>
-            } @else {
-              <pre class="scenario">{{ section.content }}</pre>
-            }
+            <ka-scenario-viewer [section]="section" />
           }
         }
         <ka-source-citations
