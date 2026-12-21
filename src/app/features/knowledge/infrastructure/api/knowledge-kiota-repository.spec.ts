@@ -74,6 +74,16 @@ describe('Knowledge Kiota repository', () => {
           title: 'Observed execution',
           content: 'Given a phone',
           executionStatus: 'passed',
+          observedResponse: {
+            operationId: 'GetMobilePhones',
+            executionId: 'run-1',
+            attachment: 'a.json',
+            sha256: 'a'.repeat(64),
+            statusCode: 200,
+            mediaType: 'application/json',
+            redacted: true,
+            body: [{ name: 'Aspen Phone', id: '[redacted]' }],
+          },
           sourceIds: ['s1'],
         },
         {

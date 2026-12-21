@@ -96,12 +96,26 @@ describe('Answer panel', () => {
           title: 'Observed',
           content: 'Failed step',
           executionStatus: 'failed',
+          observedResponse: {
+            operationId: 'GetMobilePhones',
+            executionId: 'run-1',
+            attachment: 'a.json',
+            sha256: 'a'.repeat(64),
+            statusCode: 200,
+            mediaType: 'application/json',
+            redacted: true,
+            body: [{ name: 'Aspen Phone', id: '[redacted]' }],
+          },
           sourceIds: [],
         },
       ],
     });
     expect(root.textContent).toContain('Expected business behavior');
     expect(root.textContent).toContain('Observed run: failed');
+    expect(root.textContent).toContain('Observed HTTP 200');
+    expect(root.textContent).toContain('Some values are masked');
+    expect(root.textContent).toContain('run-1');
+    expect(root.querySelectorAll('ka-json-viewer')).toHaveLength(1);
   });
   it('clears source/disclosure state when another answer arrives', async () => {
     const { root, fixture } = await render();

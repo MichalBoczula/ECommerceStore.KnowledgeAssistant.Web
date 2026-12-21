@@ -362,6 +362,17 @@ export function createHealthFromDiscriminatorValue(
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ObservedResponse}
+ */
+// @ts-ignore
+export function createObservedResponseFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoObservedResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Query}
  */
 // @ts-ignore
@@ -730,6 +741,44 @@ export function deserializeIntoHealth(
 }
 /**
  * The deserialization information for the current model
+ * @param ObservedResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoObservedResponse(
+  observedResponse: Partial<ObservedResponse> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    attachment: (n) => {
+      observedResponse.attachment = n.getStringValue();
+    },
+    body: (n) => {
+      observedResponse.body = n.getObjectValue<UntypedNode>(
+        createUntypedNodeFromDiscriminatorValue,
+      );
+    },
+    executionId: (n) => {
+      observedResponse.executionId = n.getStringValue();
+    },
+    mediaType: (n) => {
+      observedResponse.mediaType = n.getStringValue();
+    },
+    operationId: (n) => {
+      observedResponse.operationId = n.getStringValue();
+    },
+    redacted: (n) => {
+      observedResponse.redacted = n.getBooleanValue();
+    },
+    sha256: (n) => {
+      observedResponse.sha256 = n.getStringValue();
+    },
+    statusCode: (n) => {
+      observedResponse.statusCode = n.getNumberValue();
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
  * @param Query The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -804,6 +853,11 @@ export function deserializeIntoScenarioSection(
     },
     executionStatus: (n) => {
       scenarioSection.executionStatus = n.getStringValue();
+    },
+    observedResponse: (n) => {
+      scenarioSection.observedResponse = n.getObjectValue<ObservedResponse>(
+        createObservedResponseFromDiscriminatorValue,
+      );
     },
   };
 }
@@ -897,6 +951,43 @@ export interface Health extends Parsable {
    */
   status?: string | null;
 }
+/**
+ * Schema verified before redaction. The digest identifies the original attachment.
+ */
+export interface ObservedResponse extends Parsable {
+  /**
+   * The attachment property
+   */
+  attachment?: string | null;
+  /**
+   * The body property
+   */
+  body?: UntypedNode | null;
+  /**
+   * The executionId property
+   */
+  executionId?: string | null;
+  /**
+   * The mediaType property
+   */
+  mediaType?: string | null;
+  /**
+   * The operationId property
+   */
+  operationId?: string | null;
+  /**
+   * The redacted property
+   */
+  redacted?: boolean | null;
+  /**
+   * The sha256 property
+   */
+  sha256?: string | null;
+  /**
+   * The statusCode property
+   */
+  statusCode?: number | null;
+}
 export interface Query extends Parsable {
   /**
    * The question property
@@ -945,6 +1036,10 @@ export interface ScenarioSection extends AnswerSection, Parsable {
    * The executionStatus property
    */
   executionStatus?: string | null;
+  /**
+   * Schema verified before redaction. The digest identifies the original attachment.
+   */
+  observedResponse?: ObservedResponse | null;
 }
 /**
  * Serializes information the current object
@@ -1238,6 +1333,30 @@ export function serializeHealth(
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param ObservedResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeObservedResponse(
+  writer: SerializationWriter,
+  observedResponse: Partial<ObservedResponse> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!observedResponse || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeStringValue('attachment', observedResponse.attachment);
+  writer.writeObjectValue('body', observedResponse.body);
+  writer.writeStringValue('executionId', observedResponse.executionId);
+  writer.writeStringValue('mediaType', observedResponse.mediaType);
+  writer.writeStringValue('operationId', observedResponse.operationId);
+  writer.writeBooleanValue('redacted', observedResponse.redacted);
+  writer.writeStringValue('sha256', observedResponse.sha256);
+  writer.writeNumberValue('statusCode', observedResponse.statusCode);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Query The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -1309,6 +1428,11 @@ export function serializeScenarioSection(
   serializeAnswerSection(writer, scenarioSection, isSerializingDerivedType);
   writer.writeStringValue('content', scenarioSection.content);
   writer.writeStringValue('executionStatus', scenarioSection.executionStatus);
+  writer.writeObjectValue<ObservedResponse>(
+    'observedResponse',
+    scenarioSection.observedResponse,
+    serializeObservedResponse,
+  );
 }
 /**
  * Serializes information the current object

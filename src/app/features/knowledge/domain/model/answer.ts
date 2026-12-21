@@ -42,10 +42,21 @@ export interface ContractSection extends SectionBase {
   exampleOrigin: 'openapi' | 'generated' | 'unavailable';
   exampleSchemaValid: boolean | null;
 }
+export interface ObservedResponse {
+  operationId: string;
+  executionId: string;
+  attachment: string;
+  sha256: string;
+  statusCode: number;
+  mediaType: string;
+  redacted: boolean;
+  body: JsonValue;
+}
 export interface ScenarioSection extends SectionBase {
   type: 'scenario';
   content: string;
   executionStatus?: string | null;
+  observedResponse?: ObservedResponse;
 }
 export type Section = ExplanationSection | ValidationSection | ContractSection | ScenarioSection;
 export interface Answer {
