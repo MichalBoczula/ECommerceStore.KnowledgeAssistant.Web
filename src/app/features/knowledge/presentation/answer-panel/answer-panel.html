@@ -21,11 +21,13 @@
     </div>
   </div>
   <p class="answer-context">
-    <span>{{ answer.service === 'all' ? 'All services' : answer.service }}</span
+    <span>{{ serviceLabel(answer.service) }}</span
     ><span
       >Snapshot <code>{{ answer.snapshotId }}</code></span
     >
   </p>
+  @let inlineLimits =
+    answer.service === 'all' && answer.status === 'partial' && !answer.clarificationOptions?.length;
   @if (answer.isDemo) {
     <p class="notice demo">
       <strong>Demonstration dataset.</strong> This answer uses synthetic documentation and does not
@@ -63,10 +65,18 @@
   } @else if (answer.status === 'partial') {
     <div class="notice partial-notice">
       <strong>Some requested information is missing or could not be verified.</strong>
-      <p>
-        Supported sections are shown below.
-        <a [href]="'#' + id + '-limits'">Review evidence and limits ↓</a>
-      </p>
+      @if (inlineLimits && answer.limitations.length) {
+        <ul aria-label="Evidence and limits">
+          @for (limitation of answer.limitations; track $index) {
+            <li>{{ limitation }}</li>
+          }
+        </ul>
+      } @else if (answer.limitations.length) {
+        <p>
+          Supported sections are shown below.
+          <a [href]="'#' + id + '-limits'">Review evidence and limits ↓</a>
+        </p>
+      }
     </div>
   }
   @if (answer.status === 'not_found') {
@@ -84,7 +94,11 @@
   @if (!answer.clarificationOptions?.length) {
     @if (answer.sections.length) {
       <div class="answer-tools">
-        <span>{{ answer.sections.length }} sections · {{ answer.sources.length }} sources</span>
+        <span
+          >{{ answer.sections.length }}
+          {{ answer.sections.length === 1 ? 'section' : 'sections' }} · {{ answer.sources.length }}
+          {{ answer.sources.length === 1 ? 'source' : 'sources' }}</span
+        >
         <div>
           <button type="button" (click)="setSectionsOpen(true)">Expand sections</button>
           <button type="button" (click)="setSectionsOpen(false)">Collapse sections</button>
@@ -120,6 +134,7 @@
             <ka-source-citations
               [ids]="section.sourceIds"
               [sources]="answer.sources"
+              [showService]="answer.service === 'all'"
               [targetPrefix]="id + '-source-'"
               (selected)="showSource($event)"
             />
@@ -137,6 +152,7 @@
                 <ka-source-citations
                   [ids]="edge.sourceIds"
                   [sources]="answer.sources"
+                  [showService]="answer.service === 'all'"
                   [targetPrefix]="id + '-source-'"
                   (selected)="showSource($event)"
                 />
@@ -157,6 +173,7 @@
                         <ka-source-citations
                           [ids]="rule.sourceIds"
                           [sources]="answer.sources"
+                          [showService]="answer.service === 'all'"
                           [compact]="true"
                           [targetPrefix]="id + '-source-'"
                           (selected)="showSource($event)"
@@ -176,6 +193,7 @@
             <ka-source-citations
               [ids]="section.sourceIds"
               [sources]="answer.sources"
+              [showService]="answer.service === 'all'"
               [targetPrefix]="id + '-source-'"
               (selected)="showSource($event)"
             />
@@ -184,7 +202,7 @@
       </details>
     }
   }
-  @if (answer.limitations.length) {
+  @if (!inlineLimits && answer.limitations.length) {
     <aside class="limitations" [id]="id + '-limits'" tabindex="-1">
       <h3>Evidence and limits</h3>
       <ul>
@@ -198,7 +216,11 @@
     <details #sourcePanel class="source-panel">
       <summary>
         Sources and provenance
-        <span>{{ answer.sources.length }} references · {{ answer.snapshotId }}</span>
+        <span
+          >{{ answer.sources.length }}
+          {{ answer.sources.length === 1 ? 'reference' : 'references' }} ·
+          {{ answer.snapshotId }}</span
+        >
       </summary>
       @if (selectedSource()) {
         <button class="return-to-answer" type="button" (click)="returnToCitation()">
@@ -219,7 +241,7 @@
               <dt>Source</dt>
               <dd>{{ source.path }}</dd>
               <dt>Service</dt>
-              <dd>{{ source.service }}</dd>
+              <dd>{{ serviceLabel(source.service) }}</dd>
               <dt>Snapshot</dt>
               <dd>
                 <code>{{ source.snapshotId }}</code>

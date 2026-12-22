@@ -277,3 +277,12 @@ it('keeps the original question visible and exposes service-specific questions o
   expect(plan.textContent).toContain('What happens after a timeout?');
   expect(root.querySelector('h2')?.textContent).toContain('Explain mobile phone validation');
 });
+
+it('identifies compact validation sources even when only one service supplied evidence', async () => {
+  const { root } = await render({ service: 'all', status: 'partial', limitations: [] });
+  const citation = root.querySelector('.rule .compact button')!;
+  expect(citation.textContent).toContain('Products · Source');
+  expect(citation.getAttribute('aria-label')).toContain('Products · Mobile phone validation');
+  expect(root.querySelector('.partial-notice')).not.toBeNull();
+  expect(root.querySelector('.partial-notice a')).toBeNull();
+});

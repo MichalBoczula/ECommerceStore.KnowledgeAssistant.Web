@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { serviceLabel } from '../../domain/model/catalog';
 import { Source } from '../../domain/model/answer';
 
 export interface CitationSelection {
@@ -17,10 +18,10 @@ export interface CitationSelection {
         <button
           type="button"
           [attr.aria-controls]="targetPrefix + (ref.number - 1)"
-          [attr.aria-label]="'Open source ' + ref.number + ': ' + ref.source.title"
+          [attr.aria-label]="'Open source ' + ref.number + ': ' + ref.label + ref.source.title"
           (click)="select(id, $event)"
         >
-          [{{ ref.number }}] {{ compact ? 'Source' : ref.source.title }}
+          [{{ ref.number }}] {{ ref.label }}{{ compact ? 'Source' : ref.source.title }}
         </button>
       } @else {
         <span class="missing">Source unavailable</span>
@@ -64,6 +65,7 @@ export interface CitationSelection {
 export class SourceCitations {
   @Input() ids: string[] = [];
   @Input() sources: Source[] = [];
+  @Input() showService = false;
   @Input() compact = false;
   @Input() targetPrefix = '';
   @Output() selected = new EventEmitter<CitationSelection>();
@@ -72,7 +74,10 @@ export class SourceCitations {
   }
   reference(id: string) {
     const index = this.sources.findIndex((source) => source.id === id);
-    return index < 0 ? null : { source: this.sources[index], number: index + 1 };
+    if (index < 0) return null;
+    const source = this.sources[index];
+    const label = this.showService ? serviceLabel(source.service) + ' · ' : '';
+    return { source, number: index + 1, label };
   }
   select(id: string, event: Event) {
     this.selected.emit({ id, trigger: event.currentTarget as HTMLElement });

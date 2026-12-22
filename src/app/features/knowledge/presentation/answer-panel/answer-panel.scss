@@ -252,6 +252,11 @@ h3 {
   border-color: #ead8b9;
   color: #76521d;
 }
+.partial-notice ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
 .partial-notice p {
   margin: 5px 0 0;
 }

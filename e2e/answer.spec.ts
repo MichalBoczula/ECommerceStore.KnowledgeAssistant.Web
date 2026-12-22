@@ -486,3 +486,62 @@ test('sends only scoped follow-up hints and clears them for a new conversation',
   await expect(page.locator('.conversation')).toHaveCount(0);
   await noOverflow(page);
 });
+
+test('keeps partial findings and their service citations together until scope changes', async ({
+  page,
+}) => {
+  const answer = sample();
+  answer.service = 'all';
+  answer.status = 'partial';
+  answer.limitations = ['Invoice eligibility after payment failure was not established.'];
+  answer.sources = ['payments', 'invoices'].map((service) => ({
+    ...answer.sources[0],
+    service,
+    id: service,
+    title: 'Order status',
+  }));
+  answer.sections = [
+    {
+      type: 'explanation',
+      title: 'Payment failure',
+      content: 'The payment was declined.',
+      sourceIds: ['payments', 'invoices'],
+    },
+  ];
+  const calls = await prepare(page, answer);
+  const scope = page.locator('select[name=service]');
+  await scope.selectOption('all');
+  await page.getByRole('button', { name: 'Try the payment failure example' }).click();
+  await expect(page.locator('#question')).toHaveValue(
+    'Can an invoice be issued if payment fails for an order?',
+  );
+  await ask(page);
+  await expect(page.locator('ka-answer-panel')).toHaveCount(1);
+  await expect(page.locator('.badge.partial')).toHaveText('Partial answer');
+  await expect(page.locator('.answer-tools')).toContainText('1 section · 2 sources');
+  await expect(page.locator('.partial-notice li')).toHaveText(answer.limitations);
+  await expect(page.locator('.citations button')).toHaveText([
+    '[1] Payments · Order status',
+    '[2] Orders / Invoices · Order status',
+  ]);
+  await page
+    .getByRole('button', { name: /Open source 2.*Orders \/ Invoices.*Order status/ })
+    .click();
+  const card = page.locator('.source-grid .selected');
+  await expect(card).toBeFocused();
+  await expect(card).toContainText('Orders / Invoices');
+  await expect(card).toContainText(answer.sources[1].commitSha);
+  await expect(card).toContainText(answer.snapshotId);
+  await noOverflow(page);
+  await scope.selectOption('products');
+  await expect(page.locator('ka-answer-panel')).toHaveCount(0);
+  expect(calls()).toBe(1);
+  Object.assign(answer, sample());
+  await page.getByRole('button', { name: 'Try the mobile phone example' }).click();
+  const request = page.waitForRequest('**/api/v1/query');
+  await ask(page);
+  expect((await request).postDataJSON().service).toBe('products');
+  await expect(page.locator('.partial-notice')).toHaveCount(0);
+  await expect(page.locator('.citations')).not.toHaveCount(0);
+  expect(calls()).toBe(2);
+});
