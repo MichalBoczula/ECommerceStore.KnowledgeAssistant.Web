@@ -224,3 +224,20 @@ describe('LiveDocs links', () => {
     );
   });
 });
+
+it('keeps the original question visible and exposes service-specific questions on demand', async () => {
+  const { root } = await render({
+    service: 'all',
+    subquestions: [
+      { service: 'invoices', question: 'How is the order handled?' },
+      { service: 'payments', question: 'What happens after a timeout?' },
+    ],
+  });
+  const plan = root.querySelector<HTMLDetailsElement>('details.scope-plan')!;
+  expect(plan.open).toBe(false);
+  plan.querySelector('summary')!.click();
+  expect(plan.open).toBe(true);
+  expect(plan.textContent).toContain('Orders / Invoices');
+  expect(plan.textContent).toContain('What happens after a timeout?');
+  expect(root.querySelector('h2')?.textContent).toContain('Explain mobile phone validation');
+});

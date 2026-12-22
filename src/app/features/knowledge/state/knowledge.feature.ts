@@ -57,7 +57,7 @@ export const knowledgeFeature = createFeature({
       };
     }),
     on(A.questionChanged, (s, { question }) => ({ ...s, question })),
-    on(A.ask, (s) => ({
+    on(A.ask, A.chooseOperation, (s) => ({
       ...s,
       answer: null,
       loading: true,

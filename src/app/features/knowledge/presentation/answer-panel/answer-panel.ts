@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   Input,
+  output,
   OnChanges,
   QueryList,
   signal,
@@ -37,6 +38,9 @@ export function liveDocsUrl(value: string | null | undefined): string | null {
 export class AnswerPanel implements OnChanges {
   @Input({ required: true }) answer!: Answer;
   @Input() question = '';
+  @Input() questionChanged = false;
+  readonly operationChosen = output<string>();
+  readonly serviceLabel = serviceLabel;
   @ViewChild('sourcePanel') private sourcePanel?: ElementRef<HTMLDetailsElement>;
   @ViewChildren('sourceCard') private cards!: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('answerSection') private sections!: QueryList<ElementRef<HTMLDetailsElement>>;
@@ -84,6 +88,7 @@ export class AnswerPanel implements OnChanges {
     }
   }
   statusLabel() {
+    if (this.answer.clarificationOptions?.length) return 'Choose an operation';
     return this.answer.status === 'answered'
       ? 'Answer ready'
       : this.answer.status === 'partial'

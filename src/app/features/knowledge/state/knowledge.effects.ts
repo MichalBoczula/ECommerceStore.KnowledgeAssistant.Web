@@ -28,11 +28,12 @@ export class KnowledgeEffects {
   );
   readonly query = createEffect(() =>
     this.actions.pipe(
-      ofType(A.ask),
+      ofType(A.ask, A.chooseOperation),
       withLatestFrom(this.store.select(knowledgeFeature.selectKnowledgeState)),
-      switchMap(([, state]) => {
+      switchMap(([action, state]) => {
         const request: KnowledgeQuery = {
           question: state.askedQuestion,
+          ...('operationSourceId' in action ? { operationSourceId: action.operationSourceId } : {}),
           service: state.service as KnowledgeQuery['service'],
           snapshotId: state.snapshotId,
         };

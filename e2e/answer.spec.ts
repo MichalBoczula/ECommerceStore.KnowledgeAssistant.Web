@@ -387,3 +387,68 @@ test('shows operation-specific GitHub and OpenAPI citations for a graph answer',
   expect(calls()).toBe(1);
   await noOverflow(page);
 });
+
+test('clarifies an ambiguous payment once and keeps the original query and snapshot', async ({
+  page,
+}) => {
+  const answer = sample();
+  answer.service = 'all';
+  answer.status = 'partial';
+  answer.clarificationOptions = ['pay', 'checkout'].map((action) => ({
+    sourceId: action,
+    service: 'payments',
+    method: 'POST',
+    path: '/payments/{order_id}/' + action,
+    operationId: action,
+  }));
+  answer.sources = answer.clarificationOptions.map((option) => ({
+    ...answer.sources[0],
+    service: 'payments',
+    id: option.sourceId,
+  }));
+  answer.sections = [
+    {
+      type: 'explanation',
+      title: 'O którą operację chodzi?',
+      content: 'Options',
+      sourceIds: ['pay', 'checkout'],
+    },
+  ];
+  answer.limitations = [];
+  await prepare(page, answer);
+  const requests: unknown[] = [];
+  await page.route('**/api/v1/query', async (route) => {
+    requests.push(route.request().postDataJSON());
+    const result =
+      requests.length === 1
+        ? answer
+        : {
+            ...answer,
+            status: 'answered',
+            clarificationOptions: [],
+            sections: [
+              {
+                type: 'explanation',
+                title: 'Checkout',
+                content: 'Checkout result',
+                sourceIds: ['checkout'],
+              },
+            ],
+          };
+    await route.fulfill({ json: result });
+  });
+  await page.locator('select[name=service]').selectOption('all');
+  const question = 'Pokaż odpowiedź dla płatności';
+  await page.locator('textarea').fill(question);
+  await ask(page);
+  await expect(page.getByText('O którą operację chodzi?')).toBeVisible();
+  const button = page.getByRole('button', { name: /POST .*checkout/ });
+  await page.locator('textarea').fill('Different question');
+  await expect(button).toBeDisabled();
+  await page.locator('textarea').fill(question);
+  await noOverflow(page);
+  await button.click();
+  await expect(page.getByText('Checkout result')).toBeVisible();
+  const first = { question, service: 'all', snapshotId: 'demo-v1' };
+  expect(requests).toEqual([first, { ...first, operationSourceId: 'checkout' }]);
+});

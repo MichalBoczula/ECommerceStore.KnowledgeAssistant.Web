@@ -79,6 +79,14 @@ export interface DependencyEdge {
   sourceIds: string[];
 }
 export interface Answer {
+  subquestions?: { service: string; question: string }[];
+  clarificationOptions?: {
+    service: string;
+    sourceId: string;
+    method: string;
+    path: string;
+    operationId: string;
+  }[];
   dependencyEdges?: DependencyEdge[];
   schemaVersion: 1;
   requestId: string;
