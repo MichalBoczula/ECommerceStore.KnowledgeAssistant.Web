@@ -110,6 +110,12 @@
       <span aria-hidden="true">{{ '{ }' }}</span>
       <p>Ask your first question to see business rules, contracts and their sources.</p>
       @if (service() === 'all') {
+        <button
+          type="button"
+          (click)="facade.setQuestion('Can an invoice be issued if payment fails for an order?')"
+        >
+          Try the payment failure example ↗
+        </button>
         <button type="button" (click)="facade.setQuestion('How does Payments depend on Products?')">
           Try the dependency example ↗
         </button>
