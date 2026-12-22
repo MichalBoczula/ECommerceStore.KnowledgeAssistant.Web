@@ -58,8 +58,10 @@ export class AnswerPanel implements OnChanges {
     );
   }
   serviceFor(section: Section) {
-    const source = this.answer.sources.find((s) => s.id === section.sourceIds[0]);
-    return source ? serviceLabel(source.service) : '';
+    const names = this.answer.sources
+      .filter((source) => section.sourceIds.includes(source.id))
+      .map((source) => serviceLabel(source.service));
+    return [...new Set(names)].join(' · ');
   }
   ngOnChanges() {
     this.selectedSource.set(null);

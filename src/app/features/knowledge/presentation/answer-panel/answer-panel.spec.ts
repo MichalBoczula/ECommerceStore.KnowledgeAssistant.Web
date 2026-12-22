@@ -22,6 +22,42 @@ async function render(override: Partial<Answer> = {}) {
   return { fixture, root: fixture.nativeElement as HTMLElement };
 }
 describe('Answer panel', () => {
+  it('keeps the checkout explanation, citations and directed calls together', async () => {
+    const ids = ['payments', 'invoices', 'products'];
+    const { root } = await render({
+      service: 'all',
+      retrievalMode: 'azure_hybrid',
+      status: 'partial',
+      sections: [
+        {
+          type: 'explanation',
+          title: 'Checkout',
+          content: 'Checkout uses a cart.',
+          sourceIds: ids,
+        },
+      ],
+      sources: ids.map((id) => ({ ...demo.sources[0], id, service: id })),
+      dependencyEdges: [
+        {
+          caller: 'payments',
+          provider: 'invoices',
+          method: 'GET',
+          path: '/orders',
+          operationId: 'readOrder',
+          sourceIds: ids.slice(0, 2),
+        },
+      ],
+    });
+    expect(root.querySelector('.prose')?.textContent).toContain('Checkout uses a cart.');
+    expect(root.querySelector('h3 .eyebrow')?.textContent).toContain(
+      'Payments · Orders / Invoices · Products',
+    );
+    expect(root.querySelector('.dependency-operation')?.textContent).toContain(
+      'Payments → Orders / Invoices',
+    );
+    expect(root.querySelector('.dependency-operation')?.textContent).toContain('GET /orders');
+    expect(root.querySelectorAll('.section-content > ka-source-citations button').length).toBe(3);
+  });
   it('labels each cross-service section with the cited service', async () => {
     const names = ['invoices', 'products', 'payments'];
     const { root } = await render({
