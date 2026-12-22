@@ -136,6 +136,18 @@ export function mapAnswer(dto: Api.Answer | undefined): Answer {
     requestId: text(dto.requestId),
     snapshotId: text(dto.snapshotId),
     service: text(dto.service),
+    ...(dto.conversation
+      ? {
+          conversation: {
+            service: dto.conversation.service === dto.service ? text(dto.service) : invalid(),
+            snapshotId:
+              dto.conversation.snapshotId === dto.snapshotId ? text(dto.snapshotId) : invalid(),
+            topic: text(dto.conversation.topic),
+            lastQuestion: text(dto.conversation.lastQuestion),
+            operationSourceIds: strings(dto.conversation.operationSourceIds),
+          },
+        }
+      : {}),
     status: choice(dto.status, ['answered', 'partial', 'not_found']),
     answerMode: choice(dto.answerMode, ['evidence', 'model']),
     retrievalMode: choice(dto.retrievalMode, ['local_keyword', 'azure_hybrid', 'dependency_graph']),

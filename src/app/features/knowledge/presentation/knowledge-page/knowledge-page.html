@@ -45,6 +45,18 @@
         <span class="badge demo">Demonstration dataset</span>
       }
     </div>
+    @if (facade.conversation(); as context) {
+      <div class="conversation">
+        <div>
+          <strong>Current topic</strong>
+          <span>{{ context.topic }}</span>
+          @if (context.lastQuestion) {
+            <span>{{ context.lastQuestion }}</span>
+          }
+        </div>
+        <button type="button" (click)="facade.newConversation()">New conversation</button>
+      </div>
+    }
     <label class="question-label" for="question">What would you like to understand?</label
     ><textarea
       id="question"

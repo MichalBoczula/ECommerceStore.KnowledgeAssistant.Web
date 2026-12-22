@@ -79,6 +79,7 @@ export interface DependencyEdge {
   sourceIds: string[];
 }
 export interface Answer {
+  conversation?: import('./catalog').Conversation;
   subquestions?: { service: string; question: string }[];
   clarificationOptions?: {
     service: string;

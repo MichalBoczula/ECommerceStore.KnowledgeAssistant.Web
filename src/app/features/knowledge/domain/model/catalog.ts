@@ -10,7 +10,15 @@ export interface Catalog {
   answerMode: 'evidence' | 'model';
   retrievalMode: 'local_keyword' | 'azure_hybrid';
 }
+export interface Conversation {
+  snapshotId: string;
+  service: string;
+  topic: string;
+  lastQuestion: string;
+  operationSourceIds: string[];
+}
 export interface KnowledgeQuery {
+  conversation?: Conversation;
   operationSourceId?: string;
   question: string;
   service: 'products' | 'users' | 'invoices' | 'payments' | 'all';

@@ -11,6 +11,7 @@ export const KnowledgeActions = createActionGroup({
     'Service Changed': props<{ service: string }>(),
     'Snapshot Changed': props<{ snapshotId: string }>(),
     'Question Changed': props<{ question: string }>(),
+    'New Conversation': emptyProps(),
     Ask: emptyProps(),
     'Choose Operation': props<{ operationSourceId: string }>(),
     Answered: props<{ answer: Answer }>(),

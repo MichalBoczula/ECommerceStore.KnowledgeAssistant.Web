@@ -452,3 +452,37 @@ test('clarifies an ambiguous payment once and keeps the original query and snaps
   const first = { question, service: 'all', snapshotId: 'demo-v1' };
   expect(requests).toEqual([first, { ...first, operationSourceId: 'checkout' }]);
 });
+
+test('sends only scoped follow-up hints and clears them for a new conversation', async ({
+  page,
+}) => {
+  const answer = sample();
+  const context = {
+    snapshotId: answer.snapshotId,
+    service: answer.service,
+    topic: 'Show mobile phones',
+    lastQuestion: '',
+    operationSourceIds: ['phone-list'],
+  };
+  answer.conversation = context;
+  await prepare(page, answer);
+  const requests: Record<string, unknown>[] = [];
+  page.on('request', (req) => {
+    if (req.url().endsWith('/api/v1/query')) requests.push(req.postDataJSON());
+  });
+  await ask(page);
+  await expect(page.locator('.conversation')).toContainText(context.topic);
+  await page.locator('#question').fill('Show me the response');
+  await ask(page);
+  expect(requests[0]).not.toHaveProperty('conversation');
+  expect(requests[1]['conversation']).toEqual(context);
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(page.locator('#question')).toHaveValue('');
+  await expect(page.locator('ka-answer-panel')).toHaveCount(0);
+  await page.locator('#question').fill('Another topic');
+  await ask(page);
+  expect(requests[2]).not.toHaveProperty('conversation');
+  await page.locator('select[name=service]').selectOption('payments');
+  await expect(page.locator('.conversation')).toHaveCount(0);
+  await noOverflow(page);
+});

@@ -59,6 +59,27 @@ describe('Knowledge facade and page', () => {
     fixture.detectChanges();
     return fixture;
   }
+  it('discards the topic on snapshot switch and cancels a late follow-up', () => {
+    create();
+    facade.setQuestion('Explain checkout');
+    facade.ask();
+    const conversation = {
+      service: 'products',
+      snapshotId: 'demo-v1',
+      topic: 'Explain checkout',
+      lastQuestion: '',
+      operationSourceIds: [],
+    };
+    results.next({ ...empty, conversation });
+    facade.setQuestion('What happens if it fails?');
+    facade.ask();
+    expect(requests[1]).toHaveProperty('conversation', conversation);
+    facade.changeSnapshot('new-v2');
+    results.next({ ...empty, conversation });
+    expect(facade.conversation()).toBeNull();
+    expect(facade.answer()).toBeNull();
+    expect(facade.loading()).toBe(false);
+  });
   it('loads the selected context and demo label', () => {
     const fixture = create();
     expect(facade.snapshotId()).toBe('demo-v1');

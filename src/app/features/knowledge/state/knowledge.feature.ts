@@ -1,6 +1,6 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { Answer } from '../domain/model/answer';
-import { Catalog } from '../domain/model/catalog';
+import { Catalog, Conversation } from '../domain/model/catalog';
 import { KnowledgeActions as A } from './knowledge.actions';
 
 export interface KnowledgeState {
@@ -12,6 +12,7 @@ export interface KnowledgeState {
   loading: boolean;
   error: string;
   answer: Answer | null;
+  conversation: Conversation | null;
 }
 const initialState: KnowledgeState = {
   catalog: null,
@@ -22,12 +23,20 @@ const initialState: KnowledgeState = {
   loading: false,
   error: '',
   answer: null,
+  conversation: null,
 };
 export const knowledgeFeature = createFeature({
   name: 'knowledge',
   reducer: createReducer(
     initialState,
-    on(A.loadCatalog, (s) => ({ ...s, catalog: null, answer: null, loading: false, error: '' })),
+    on(A.loadCatalog, (s) => ({
+      ...s,
+      catalog: null,
+      answer: null,
+      conversation: null,
+      loading: false,
+      error: '',
+    })),
     on(A.catalogLoaded, (s, { catalog }) => ({
       ...s,
       catalog,
@@ -39,6 +48,7 @@ export const knowledgeFeature = createFeature({
       ...s,
       service,
       answer: null,
+      conversation: null,
       loading: false,
       error: '',
     })),
@@ -52,11 +62,21 @@ export const knowledgeFeature = createFeature({
             ? s.service
             : (services[0] ?? 'products'),
         answer: null,
+        conversation: null,
         loading: false,
         error: '',
       };
     }),
     on(A.questionChanged, (s, { question }) => ({ ...s, question })),
+    on(A.newConversation, (s) => ({
+      ...s,
+      question: '',
+      askedQuestion: '',
+      answer: null,
+      conversation: null,
+      error: '',
+      loading: false,
+    })),
     on(A.ask, A.chooseOperation, (s) => ({
       ...s,
       answer: null,
@@ -64,6 +84,11 @@ export const knowledgeFeature = createFeature({
       error: '',
       askedQuestion: s.question.trim(),
     })),
-    on(A.answered, (s, { answer }) => ({ ...s, answer, loading: false })),
+    on(A.answered, (s, { answer }) => ({
+      ...s,
+      answer,
+      conversation: answer.conversation ?? null,
+      loading: false,
+    })),
   ),
 });

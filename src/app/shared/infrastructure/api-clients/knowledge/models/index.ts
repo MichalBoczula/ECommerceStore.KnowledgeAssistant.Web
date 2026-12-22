@@ -22,6 +22,10 @@ export interface Answer extends Parsable {
    */
   clarificationOptions?: OperationChoice[] | null;
   /**
+   * The conversation property
+   */
+  conversation?: Conversation | null;
+  /**
    * The dependencyEdges property
    */
   dependencyEdges?: DependencyEdge[] | null;
@@ -222,6 +226,28 @@ export interface ContractSection_parameters extends AdditionalDataHolder, Parsab
 export interface ContractSection_referenceSchemas extends AdditionalDataHolder, Parsable {}
 export interface ContractSection_requestSchema extends AdditionalDataHolder, Parsable {}
 export interface ContractSection_responses extends AdditionalDataHolder, Parsable {}
+export interface Conversation extends Parsable {
+  /**
+   * The lastQuestion property
+   */
+  lastQuestion?: string | null;
+  /**
+   * The operationSourceIds property
+   */
+  operationSourceIds?: string[] | null;
+  /**
+   * The service property
+   */
+  service?: string | null;
+  /**
+   * The snapshotId property
+   */
+  snapshotId?: string | null;
+  /**
+   * The topic property
+   */
+  topic?: string | null;
+}
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
@@ -348,6 +374,17 @@ export function createContractSectionFromDiscriminatorValue(
   parseNode: ParseNode | undefined,
 ): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
   return deserializeIntoContractSection;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {Conversation}
+ */
+// @ts-ignore
+export function createConversationFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoConversation;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -556,6 +593,11 @@ export function deserializeIntoAnswer(
     clarificationOptions: (n) => {
       answer.clarificationOptions = n.getCollectionOfObjectValues<OperationChoice>(
         createOperationChoiceFromDiscriminatorValue,
+      );
+    },
+    conversation: (n) => {
+      answer.conversation = n.getObjectValue<Conversation>(
+        createConversationFromDiscriminatorValue,
       );
     },
     dependencyEdges: (n) => {
@@ -818,6 +860,33 @@ export function deserializeIntoContractSection_responses(
 }
 /**
  * The deserialization information for the current model
+ * @param Conversation The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoConversation(
+  conversation: Partial<Conversation> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    lastQuestion: (n) => {
+      conversation.lastQuestion = n.getStringValue();
+    },
+    operationSourceIds: (n) => {
+      conversation.operationSourceIds = n.getCollectionOfPrimitiveValues<string>('string');
+    },
+    service: (n) => {
+      conversation.service = n.getStringValue();
+    },
+    snapshotId: (n) => {
+      conversation.snapshotId = n.getStringValue();
+    },
+    topic: (n) => {
+      conversation.topic = n.getStringValue();
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
  * @param DependencyEdge The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -952,6 +1021,9 @@ export function deserializeIntoQuery(
   query: Partial<Query> | undefined = {},
 ): Record<string, (node: ParseNode) => void> {
   return {
+    conversation: (n) => {
+      query.conversation = n.getObjectValue<Conversation>(createConversationFromDiscriminatorValue);
+    },
     operationSourceId: (n) => {
       query.operationSourceId = n.getStringValue();
     },
@@ -1256,6 +1328,10 @@ export interface OperationChoice extends Parsable {
 }
 export interface Query extends Parsable {
   /**
+   * The conversation property
+   */
+  conversation?: Conversation | null;
+  /**
    * The operationSourceId property
    */
   operationSourceId?: string | null;
@@ -1370,6 +1446,7 @@ export function serializeAnswer(
     answer.clarificationOptions,
     serializeOperationChoice,
   );
+  writer.writeObjectValue<Conversation>('conversation', answer.conversation, serializeConversation);
   writer.writeCollectionOfObjectValues<DependencyEdge>(
     'dependencyEdges',
     answer.dependencyEdges,
@@ -1620,6 +1697,30 @@ export function serializeContractSection_responses(
 }
 /**
  * Serializes information the current object
+ * @param Conversation The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeConversation(
+  writer: SerializationWriter,
+  conversation: Partial<Conversation> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!conversation || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeStringValue('lastQuestion', conversation.lastQuestion);
+  writer.writeCollectionOfPrimitiveValues<string>(
+    'operationSourceIds',
+    conversation.operationSourceIds,
+  );
+  writer.writeStringValue('service', conversation.service);
+  writer.writeStringValue('snapshotId', conversation.snapshotId);
+  writer.writeStringValue('topic', conversation.topic);
+}
+/**
+ * Serializes information the current object
  * @param DependencyEdge The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -1735,6 +1836,7 @@ export function serializeQuery(
   if (!query || isSerializingDerivedType) {
     return;
   }
+  writer.writeObjectValue<Conversation>('conversation', query.conversation, serializeConversation);
   writer.writeStringValue('operationSourceId', query.operationSourceId);
   writer.writeStringValue('question', query.question);
   writer.writeEnumValue<Query_service>('service', query.service);
