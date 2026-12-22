@@ -1,3 +1,4 @@
+import { serviceLabel } from '../../domain/model/catalog';
 import { ScenarioViewer } from '../scenario-viewer/scenario-viewer';
 import {
   Component,
@@ -44,6 +45,10 @@ export class AnswerPanel implements OnChanges {
   readonly liveDocsUrl = liveDocsUrl;
   private citationTrigger?: HTMLElement;
 
+  serviceFor(section: Section) {
+    const source = this.answer.sources.find((s) => s.id === section.sourceIds[0]);
+    return source ? serviceLabel(source.service) : '';
+  }
   ngOnChanges() {
     this.selectedSource.set(null);
     this.citationTrigger = undefined;

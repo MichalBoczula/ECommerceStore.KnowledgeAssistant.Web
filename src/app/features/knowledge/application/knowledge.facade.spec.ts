@@ -64,6 +64,36 @@ describe('Knowledge facade and page', () => {
     expect(facade.snapshotId()).toBe('demo-v1');
     expect(fixture.nativeElement.textContent).toContain('Demonstration dataset');
   });
+  it('submits one explicit all-services query and rejects mixed source snapshots', async () => {
+    const fixture = create();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('select[name=service]').value).toBe('products');
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select[name=service]');
+    select.value = 'all';
+    select.dispatchEvent(new Event('change'));
+    fixture.componentInstance.useExample();
+    facade.ask();
+    expect(requests).toEqual([
+      { service: 'all', snapshotId: 'demo-v1', question: expect.stringContaining('Orders') },
+    ]);
+    results.next({
+      ...empty,
+      service: 'all',
+      sources: [
+        {
+          id: 'one',
+          service: 'payments',
+          snapshotId: 'old',
+          path: 'x',
+          commitSha: 'a',
+          bundleSha256: 'b',
+          title: 'Checkout',
+        },
+      ],
+    });
+    expect(facade.answer()).toBeNull();
+    expect(facade.error()).toContain('did not match');
+  });
   it('prevents empty questions and submits the selected scope', () => {
     create();
     facade.ask();

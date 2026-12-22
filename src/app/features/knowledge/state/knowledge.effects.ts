@@ -38,7 +38,13 @@ export class KnowledgeEffects {
         };
         return this.repository.query(request).pipe(
           map((answer) =>
-            answer.snapshotId === request.snapshotId && answer.service === request.service
+            answer.snapshotId === request.snapshotId &&
+            answer.service === request.service &&
+            answer.sources.every(
+              (source) =>
+                source.snapshotId === request.snapshotId &&
+                (request.service === 'all' || source.service === request.service),
+            )
               ? A.answered({ answer })
               : A.queryFailed({
                   error: 'The response did not match the selected documentation snapshot.',
