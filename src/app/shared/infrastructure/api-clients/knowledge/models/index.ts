@@ -18,6 +18,10 @@ export interface Answer extends Parsable {
    */
   answerMode?: Answer_answerMode | null;
   /**
+   * The dependencyEdges property
+   */
+  dependencyEdges?: DependencyEdge[] | null;
+  /**
    * The isDemo property
    */
   isDemo?: boolean | null;
@@ -340,6 +344,17 @@ export function createContractSectionFromDiscriminatorValue(
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {DependencyEdge}
+ */
+// @ts-ignore
+export function createDependencyEdgeFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoDependencyEdge;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ExplanationSection}
  */
 // @ts-ignore
@@ -469,6 +484,32 @@ export function createValidationSectionFromDiscriminatorValue(
 ): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
   return deserializeIntoValidationSection;
 }
+export interface DependencyEdge extends Parsable {
+  /**
+   * The caller property
+   */
+  caller?: string | null;
+  /**
+   * The method property
+   */
+  method?: string | null;
+  /**
+   * The operationId property
+   */
+  operationId?: string | null;
+  /**
+   * The path property
+   */
+  path?: string | null;
+  /**
+   * The provider property
+   */
+  provider?: string | null;
+  /**
+   * The sourceIds property
+   */
+  sourceIds?: string[] | null;
+}
 /**
  * The deserialization information for the current model
  * @param Answer The instance to deserialize into.
@@ -481,6 +522,11 @@ export function deserializeIntoAnswer(
   return {
     answerMode: (n) => {
       answer.answerMode = n.getEnumValue<Answer_answerMode>(Answer_answerModeObject);
+    },
+    dependencyEdges: (n) => {
+      answer.dependencyEdges = n.getCollectionOfObjectValues<DependencyEdge>(
+        createDependencyEdgeFromDiscriminatorValue,
+      );
     },
     isDemo: (n) => {
       answer.isDemo = n.getBooleanValue();
@@ -729,6 +775,36 @@ export function deserializeIntoContractSection_responses(
   contractSection_responses: Partial<ContractSection_responses> | undefined = {},
 ): Record<string, (node: ParseNode) => void> {
   return {};
+}
+/**
+ * The deserialization information for the current model
+ * @param DependencyEdge The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoDependencyEdge(
+  dependencyEdge: Partial<DependencyEdge> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    caller: (n) => {
+      dependencyEdge.caller = n.getStringValue();
+    },
+    method: (n) => {
+      dependencyEdge.method = n.getStringValue();
+    },
+    operationId: (n) => {
+      dependencyEdge.operationId = n.getStringValue();
+    },
+    path: (n) => {
+      dependencyEdge.path = n.getStringValue();
+    },
+    provider: (n) => {
+      dependencyEdge.provider = n.getStringValue();
+    },
+    sourceIds: (n) => {
+      dependencyEdge.sourceIds = n.getCollectionOfPrimitiveValues<string>('string');
+    },
+  };
 }
 /**
  * The deserialization information for the current model
@@ -1175,6 +1251,11 @@ export function serializeAnswer(
     return;
   }
   writer.writeEnumValue<Answer_answerMode>('answerMode', answer.answerMode);
+  writer.writeCollectionOfObjectValues<DependencyEdge>(
+    'dependencyEdges',
+    answer.dependencyEdges,
+    serializeDependencyEdge,
+  );
   writer.writeBooleanValue('isDemo', answer.isDemo);
   writer.writeCollectionOfPrimitiveValues<string>('limitations', answer.limitations);
   writer.writeStringValue('requestId', answer.requestId);
@@ -1412,6 +1493,28 @@ export function serializeContractSection_responses(
     return;
   }
   writer.writeAdditionalData(contractSection_responses.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param DependencyEdge The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeDependencyEdge(
+  writer: SerializationWriter,
+  dependencyEdge: Partial<DependencyEdge> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!dependencyEdge || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeStringValue('caller', dependencyEdge.caller);
+  writer.writeStringValue('method', dependencyEdge.method);
+  writer.writeStringValue('operationId', dependencyEdge.operationId);
+  writer.writeStringValue('path', dependencyEdge.path);
+  writer.writeStringValue('provider', dependencyEdge.provider);
+  writer.writeCollectionOfPrimitiveValues<string>('sourceIds', dependencyEdge.sourceIds);
 }
 /**
  * Serializes information the current object
@@ -1731,6 +1834,7 @@ export const Answer_answerModeObject = {
 export const Answer_retrievalModeObject = {
   Local_keyword: 'local_keyword',
   Azure_hybrid: 'azure_hybrid',
+  Dependency_graph: 'dependency_graph',
 } as const;
 export const Answer_statusObject = {
   Answered: 'answered',

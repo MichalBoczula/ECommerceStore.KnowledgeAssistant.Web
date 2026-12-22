@@ -70,14 +70,23 @@ export interface ScenarioSection extends SectionBase {
   observedResponse?: ObservedResponse;
 }
 export type Section = ExplanationSection | ValidationSection | ContractSection | ScenarioSection;
+export interface DependencyEdge {
+  caller: string;
+  provider: string;
+  method: string;
+  path: string;
+  operationId: string;
+  sourceIds: string[];
+}
 export interface Answer {
+  dependencyEdges?: DependencyEdge[];
   schemaVersion: 1;
   requestId: string;
   snapshotId: string;
   service: string;
   status: 'answered' | 'partial' | 'not_found';
   answerMode: 'evidence' | 'model';
-  retrievalMode: 'local_keyword' | 'azure_hybrid';
+  retrievalMode: 'local_keyword' | 'azure_hybrid' | 'dependency_graph';
   isDemo: boolean;
   sections: Section[];
   sources: Source[];

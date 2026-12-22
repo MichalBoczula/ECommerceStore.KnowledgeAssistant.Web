@@ -45,6 +45,14 @@ export class AnswerPanel implements OnChanges {
   readonly liveDocsUrl = liveDocsUrl;
   private citationTrigger?: HTMLElement;
 
+  edgesFor(section: Section) {
+    return (
+      this.answer.dependencyEdges?.filter(
+        (edge) =>
+          edge.sourceIds.length > 0 && edge.sourceIds.every((id) => section.sourceIds.includes(id)),
+      ) ?? []
+    );
+  }
   serviceFor(section: Section) {
     const source = this.answer.sources.find((s) => s.id === section.sourceIds[0]);
     return source ? serviceLabel(source.service) : '';

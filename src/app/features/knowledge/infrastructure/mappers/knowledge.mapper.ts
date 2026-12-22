@@ -138,7 +138,19 @@ export function mapAnswer(dto: Api.Answer | undefined): Answer {
     service: text(dto.service),
     status: choice(dto.status, ['answered', 'partial', 'not_found']),
     answerMode: choice(dto.answerMode, ['evidence', 'model']),
-    retrievalMode: choice(dto.retrievalMode, ['local_keyword', 'azure_hybrid']),
+    retrievalMode: choice(dto.retrievalMode, ['local_keyword', 'azure_hybrid', 'dependency_graph']),
+    ...(dto.dependencyEdges?.length
+      ? {
+          dependencyEdges: dto.dependencyEdges.map((edge) => ({
+            caller: text(edge.caller),
+            provider: text(edge.provider),
+            method: text(edge.method),
+            path: text(edge.path),
+            operationId: text(edge.operationId),
+            sourceIds: strings(edge.sourceIds),
+          })),
+        }
+      : {}),
     isDemo: bool(dto.isDemo),
     sections: dto.sections.map(section),
     sources: dto.sources.map((s) => ({
