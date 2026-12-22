@@ -98,6 +98,20 @@ describe('Knowledge Kiota repository', () => {
     const { repository } = setup(wire);
     expect((await firstValueFrom(repository.query(request))).sections).toEqual(wire.sections);
   });
+  it('accepts explicit null response attachments in BDD and Allure follow-ups', async () => {
+    const sections = [null, 'passed'].map((executionStatus) => ({
+      type: 'scenario',
+      title: 'Checkout',
+      sourceIds: ['s1'],
+      content: 'Given a cart',
+      executionStatus,
+    }));
+    const { repository } = setup({
+      ...demo,
+      sections: sections.map((section) => ({ ...section, observedResponse: null })),
+    });
+    expect((await firstValueFrom(repository.query(request))).sections).toEqual(sections);
+  });
   it('keeps typed table rows and zero durations through Kiota', async () => {
     const wire = {
       ...demo,

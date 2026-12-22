@@ -44,7 +44,11 @@ function section(dto: Api.AnswerSection): Section {
       };
     case 'scenario': {
       const s = dto as Api.ScenarioSection;
-      const response = s.observedResponse;
+      // Kiota materializes a JSON null object as an empty parsable.
+      const response =
+        s.observedResponse && Object.keys(s.observedResponse).length
+          ? s.observedResponse
+          : undefined;
       if (
         response &&
         (!s.executionStatus ||
