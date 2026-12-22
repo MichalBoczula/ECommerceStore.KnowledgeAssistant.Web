@@ -12,6 +12,20 @@ export interface Catalog {
 }
 export interface KnowledgeQuery {
   question: string;
-  service: 'products' | 'users' | 'invoices' | 'payments';
+  service: 'products' | 'users' | 'invoices' | 'payments' | 'all';
   snapshotId: string;
+}
+
+export function serviceLabel(value: string) {
+  return (
+    (
+      {
+        all: 'All services',
+        products: 'Products',
+        users: 'Users',
+        invoices: 'Orders / Invoices',
+        payments: 'Payments',
+      } as Record<string, string>
+    )[value] ?? value
+  );
 }

@@ -22,6 +22,22 @@ async function render(override: Partial<Answer> = {}) {
   return { fixture, root: fixture.nativeElement as HTMLElement };
 }
 describe('Answer panel', () => {
+  it('labels each cross-service section with the cited service', async () => {
+    const names = ['invoices', 'products', 'payments'];
+    const { root } = await render({
+      service: 'all',
+      sections: names.map((id) => ({
+        type: 'explanation',
+        title: 'Checkout',
+        content: 'Documented flow',
+        sourceIds: [id],
+      })),
+      sources: names.map((id) => ({ ...demo.sources[0], id, service: id })),
+    });
+    expect(
+      Array.from(root.querySelectorAll('h3 .eyebrow'), (el) => el.textContent?.trim()),
+    ).toEqual(['Orders / Invoices', 'Products', 'Payments']);
+  });
   it('opens and focuses the cited source, then returns focus to the citation', async () => {
     const { fixture, root } = await render();
     const citation = root.querySelector('ka-source-citations button') as HTMLButtonElement;

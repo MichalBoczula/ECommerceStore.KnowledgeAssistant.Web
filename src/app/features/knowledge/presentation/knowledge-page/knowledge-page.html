@@ -22,6 +22,9 @@
           (ngModelChange)="changeService($event)"
           [disabled]="!catalog()"
         >
+          @if (currentSnapshot()?.services?.length) {
+            <option value="all">All services</option>
+          }
           @for (item of currentSnapshot()?.services ?? []; track item) {
             <option [value]="item">{{ serviceLabel(item) }}</option>
           }
@@ -55,7 +58,12 @@
       placeholder="Explain mobile phone validation and show me the JSON request for creating one."
     ></textarea>
     <div class="submit-row">
-      <span>Answers use the selected documentation snapshot.</span
+      <span>
+        @if (service() === 'all') {
+          Each service is searched separately in this snapshot.
+        } @else {
+          Answers use the selected documentation snapshot.
+        }</span
       ><button class="primary" type="submit" [disabled]="!canAsk()">
         {{ loading() ? 'Finding supporting evidence…' : 'Ask Knowledge Assistant'
         }}<span aria-hidden="true">↗</span>

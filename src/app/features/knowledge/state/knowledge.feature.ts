@@ -47,7 +47,10 @@ export const knowledgeFeature = createFeature({
       return {
         ...s,
         snapshotId,
-        service: services.includes(s.service) ? s.service : (services[0] ?? 'products'),
+        service:
+          services.includes(s.service) || (s.service === 'all' && services.length > 0)
+            ? s.service
+            : (services[0] ?? 'products'),
         answer: null,
         loading: false,
         error: '',

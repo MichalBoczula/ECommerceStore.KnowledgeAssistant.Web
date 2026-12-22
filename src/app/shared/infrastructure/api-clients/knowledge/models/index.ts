@@ -1755,6 +1755,7 @@ export const Query_serviceObject = {
   Users: 'users',
   Invoices: 'invoices',
   Payments: 'payments',
+  All: 'all',
 } as const;
 /* tslint:enable */
 /* eslint-enable */

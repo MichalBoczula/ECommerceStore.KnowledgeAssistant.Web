@@ -21,7 +21,9 @@ export class KnowledgeFacade {
     () =>
       this.question().trim().length >= 3 &&
       this.question().trim().length <= 4000 &&
-      !!this.currentSnapshot()?.services.includes(this.service()) &&
+      !!this.currentSnapshot()?.services.some(
+        (s) => this.service() === 'all' || s === this.service(),
+      ) &&
       !this.loading(),
   );
   loadCatalog() {

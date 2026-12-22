@@ -15,7 +15,12 @@ async function prepare(page: Page, answer: Answer) {
       json: {
         schemaVersion: 1,
         snapshots: [
-          { id: 'demo-v1', version: 'demo', isDemo: true, services: ['products', 'payments'] },
+          {
+            id: 'demo-v1',
+            version: 'demo',
+            isDemo: true,
+            services: ['products', 'payments', 'invoices'],
+          },
         ],
         answerMode: answer.answerMode,
         retrievalMode: answer.retrievalMode,
@@ -301,5 +306,38 @@ test('opens responses for a bodyless GET and preserves query parameters', async 
   await expect(page.getByRole('tab', { name: 'Parameters' })).toBeFocused();
   await page.getByRole('button', { name: 'JSON', exact: true }).click();
   await expect(page.locator('ka-json-viewer pre')).toContainText('amount');
+  await noOverflow(page);
+});
+
+test('searches all services once and labels each service in the same snapshot', async ({
+  page,
+}) => {
+  const answer = sample();
+  const names = ['invoices', 'products', 'payments'];
+  answer.service = 'all';
+  answer.status = 'answered';
+  answer.sources = names.map((id) => ({ ...answer.sources[0], id, service: id }));
+  answer.sections = names.map((id) => ({
+    type: 'explanation',
+    title: 'Checkout',
+    content: 'Documented facts',
+    sourceIds: [id],
+  }));
+  const calls = await prepare(page, answer);
+  await page.locator('select[name=service]').selectOption('all');
+  await page.getByRole('button', { name: 'Try the cross-service checkout example' }).click();
+  const request = page.waitForRequest('**/api/v1/query');
+  await ask(page);
+  expect((await request).postDataJSON()).toEqual({
+    service: 'all',
+    snapshotId: 'demo-v1',
+    question: expect.stringContaining('Orders'),
+  });
+  expect(calls()).toBe(1);
+  await expect(page.locator('.answer-section h3 .eyebrow')).toHaveText([
+    'Orders / Invoices',
+    'Products',
+    'Payments',
+  ]);
   await noOverflow(page);
 });

@@ -1,3 +1,4 @@
+import { serviceLabel } from '../../domain/model/catalog';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { KnowledgeFacade } from '../../application/knowledge.facade';
@@ -38,6 +39,7 @@ export class KnowledgePage implements OnInit {
   }
   useExample() {
     const examples: Record<string, string> = {
+      all: 'What do Orders, Products and Payments document about checkout?',
       products:
         'How does mobile phone validation work? Give me the JSON contract for creating a mobile phone.',
       users: 'Explain customer validation and show me the create customer request contract.',
@@ -50,6 +52,7 @@ export class KnowledgePage implements OnInit {
     return (
       (
         {
+          all: 'cross-service checkout',
           products: 'mobile phone',
           users: 'customer',
           invoices: 'invoice',
@@ -58,16 +61,5 @@ export class KnowledgePage implements OnInit {
       )[this.service()] ?? 'documentation'
     );
   }
-  serviceLabel(value: string) {
-    return (
-      (
-        {
-          products: 'Products',
-          users: 'Users',
-          invoices: 'Orders / Invoices',
-          payments: 'Payments',
-        } as Record<string, string>
-      )[value] ?? value
-    );
-  }
+  readonly serviceLabel = serviceLabel;
 }

@@ -17,7 +17,7 @@
     </div>
   </div>
   <p class="answer-context">
-    <span>{{ answer.service }}</span
+    <span>{{ answer.service === 'all' ? 'All services' : answer.service }}</span
     ><span
       >Snapshot <code>{{ answer.snapshotId }}</code></span
     >
@@ -57,7 +57,13 @@
     <details #answerSection class="answer-section" open>
       <summary>
         <span class="section-number">{{ index + 1 }}</span>
-        <h3>{{ section.title }}</h3>
+        <h3>
+          @if (answer.service === 'all') {
+            <span class="eyebrow">{{ serviceFor(section) }}</span
+            ><br />
+          }
+          {{ section.title }}
+        </h3>
         <span class="section-kind">{{ sectionLabel(section) }}</span
         ><span class="toggle" aria-hidden="true"></span>
       </summary>
