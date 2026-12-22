@@ -11,6 +11,7 @@ export interface Catalog {
   retrievalMode: 'local_keyword' | 'azure_hybrid';
 }
 export interface KnowledgeQuery {
+  operationSourceId?: string;
   question: string;
   service: 'products' | 'users' | 'invoices' | 'payments' | 'all';
   snapshotId: string;

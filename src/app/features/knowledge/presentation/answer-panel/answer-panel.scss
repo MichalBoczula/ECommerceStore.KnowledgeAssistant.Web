@@ -392,3 +392,49 @@ h3 {
     border-top: 1px solid var(--line);
   }
 }
+
+.scope-plan {
+  margin-block: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 0;
+  }
+  strong {
+    display: block;
+  }
+}
+.operation-choice {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  code {
+    white-space: normal;
+  }
+  span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}

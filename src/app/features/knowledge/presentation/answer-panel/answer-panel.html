@@ -32,7 +32,35 @@
       describe your deployed application.
     </p>
   }
-  @if (answer.status === 'partial') {
+  @if (answer.subquestions?.length) {
+    <details class="scope-plan">
+      <summary>Questions by service ({{ answer.subquestions?.length }})</summary>
+      @for (part of answer.subquestions; track part.service) {
+        <p>
+          <strong>{{ serviceLabel(part.service) }}</strong> {{ part.question }}
+        </p>
+      }
+    </details>
+  }
+  @if (answer.clarificationOptions?.length) {
+    <section class="scope-plan">
+      <h3>{{ answer.sections[0]?.title }}</h3>
+      @if (questionChanged) {
+        <p>The question changed. Submit it again to refresh the options.</p>
+      }
+      @for (option of answer.clarificationOptions; track option.sourceId) {
+        <button
+          type="button"
+          class="operation-choice"
+          [disabled]="questionChanged"
+          (click)="operationChosen.emit(option.sourceId)"
+        >
+          <code>{{ option.method }} {{ option.path }}</code>
+          <span>{{ serviceLabel(option.service) }} · {{ option.operationId }}</span>
+        </button>
+      }
+    </section>
+  } @else if (answer.status === 'partial') {
     <div class="notice partial-notice">
       <strong>Some requested information is missing or could not be verified.</strong>
       <p>
@@ -53,86 +81,88 @@
       }
     </div>
   }
-  @if (answer.sections.length) {
-    <div class="answer-tools">
-      <span>{{ answer.sections.length }} sections · {{ answer.sources.length }} sources</span>
-      <div>
-        <button type="button" (click)="setSectionsOpen(true)">Expand sections</button>
-        <button type="button" (click)="setSectionsOpen(false)">Collapse sections</button>
+  @if (!answer.clarificationOptions?.length) {
+    @if (answer.sections.length) {
+      <div class="answer-tools">
+        <span>{{ answer.sections.length }} sections · {{ answer.sources.length }} sources</span>
+        <div>
+          <button type="button" (click)="setSectionsOpen(true)">Expand sections</button>
+          <button type="button" (click)="setSectionsOpen(false)">Collapse sections</button>
+        </div>
       </div>
-    </div>
-  }
-  @for (section of answer.sections; track $index; let index = $index) {
-    @let edges = edgesFor(section);
-    <details #answerSection class="answer-section" open>
-      <summary>
-        <span class="section-number">{{ index + 1 }}</span>
-        <h3>
-          @if (answer.service === 'all' && answer.retrievalMode !== 'dependency_graph') {
-            <span class="eyebrow">{{ serviceFor(section) }}</span
-            ><br />
-          }
-          {{ section.title }}
-        </h3>
-        <span class="section-kind">{{
-          edges.length ? 'Service dependency' : sectionLabel(section)
-        }}</span
-        ><span class="toggle" aria-hidden="true"></span>
-      </summary>
-      <div class="section-content">
-        @if (edges.length) {
-          @for (edge of edges; track $index) {
-            <div class="dependency-operation">
-              <code>{{ edge.method }} {{ edge.path }}</code>
-              <span>{{ edge.operationId }}</span>
-              <ka-source-citations
-                [ids]="edge.sourceIds"
-                [sources]="answer.sources"
-                [targetPrefix]="id + '-source-'"
-                (selected)="showSource($event)"
-              />
-            </div>
-          }
-        } @else {
-          @switch (section.type) {
-            @case ('explanation') {
-              <p class="prose">{{ section.content }}</p>
+    }
+    @for (section of answer.sections; track $index; let index = $index) {
+      @let edges = edgesFor(section);
+      <details #answerSection class="answer-section" open>
+        <summary>
+          <span class="section-number">{{ index + 1 }}</span>
+          <h3>
+            @if (answer.service === 'all' && answer.retrievalMode !== 'dependency_graph') {
+              <span class="eyebrow">{{ serviceFor(section) }}</span
+              ><br />
             }
-            @case ('validation') {
-              <div class="rule-list">
-                @for (rule of section.rules; track $index) {
-                  <div class="rule">
-                    <code>{{ rule.field }}</code>
-                    <div>
-                      <p>{{ rule.description }}</p>
-                      <ka-source-citations
-                        [ids]="rule.sourceIds"
-                        [sources]="answer.sources"
-                        [compact]="true"
-                        [targetPrefix]="id + '-source-'"
-                        (selected)="showSource($event)"
-                      />
-                    </div>
-                  </div>
-                }
+            {{ section.title }}
+          </h3>
+          <span class="section-kind">{{
+            edges.length ? 'Service dependency' : sectionLabel(section)
+          }}</span
+          ><span class="toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="section-content">
+          @if (edges.length) {
+            @for (edge of edges; track $index) {
+              <div class="dependency-operation">
+                <code>{{ edge.method }} {{ edge.path }}</code>
+                <span>{{ edge.operationId }}</span>
+                <ka-source-citations
+                  [ids]="edge.sourceIds"
+                  [sources]="answer.sources"
+                  [targetPrefix]="id + '-source-'"
+                  (selected)="showSource($event)"
+                />
               </div>
             }
-            @case ('api_contract') {
-              <ka-contract-viewer [section]="section" />
+          } @else {
+            @switch (section.type) {
+              @case ('explanation') {
+                <p class="prose">{{ section.content }}</p>
+              }
+              @case ('validation') {
+                <div class="rule-list">
+                  @for (rule of section.rules; track $index) {
+                    <div class="rule">
+                      <code>{{ rule.field }}</code>
+                      <div>
+                        <p>{{ rule.description }}</p>
+                        <ka-source-citations
+                          [ids]="rule.sourceIds"
+                          [sources]="answer.sources"
+                          [compact]="true"
+                          [targetPrefix]="id + '-source-'"
+                          (selected)="showSource($event)"
+                        />
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+              @case ('api_contract') {
+                <ka-contract-viewer [section]="section" />
+              }
+              @case ('scenario') {
+                <ka-scenario-viewer [section]="section" />
+              }
             }
-            @case ('scenario') {
-              <ka-scenario-viewer [section]="section" />
-            }
+            <ka-source-citations
+              [ids]="section.sourceIds"
+              [sources]="answer.sources"
+              [targetPrefix]="id + '-source-'"
+              (selected)="showSource($event)"
+            />
           }
-          <ka-source-citations
-            [ids]="section.sourceIds"
-            [sources]="answer.sources"
-            [targetPrefix]="id + '-source-'"
-            (selected)="showSource($event)"
-          />
-        }
-      </div>
-    </details>
+        </div>
+      </details>
+    }
   }
   @if (answer.limitations.length) {
     <aside class="limitations" [id]="id + '-limits'" tabindex="-1">

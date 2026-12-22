@@ -87,7 +87,12 @@
     </div>
   }
   @if (answer(); as result) {
-    <ka-answer-panel [answer]="result" [question]="askedQuestion()" />
+    <ka-answer-panel
+      [answer]="result"
+      [question]="askedQuestion()"
+      [questionChanged]="question().trim() !== askedQuestion()"
+      (operationChosen)="facade.chooseOperation($event)"
+    />
   } @else if (!loading() && !error() && catalog()) {
     <div class="starting-point">
       <span aria-hidden="true">{{ '{ }' }}</span>

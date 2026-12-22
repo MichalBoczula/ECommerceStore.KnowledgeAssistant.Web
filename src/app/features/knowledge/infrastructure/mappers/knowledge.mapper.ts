@@ -139,6 +139,29 @@ export function mapAnswer(dto: Api.Answer | undefined): Answer {
     status: choice(dto.status, ['answered', 'partial', 'not_found']),
     answerMode: choice(dto.answerMode, ['evidence', 'model']),
     retrievalMode: choice(dto.retrievalMode, ['local_keyword', 'azure_hybrid', 'dependency_graph']),
+    ...(dto.subquestions?.length
+      ? {
+          subquestions: dto.subquestions.map((part) => ({
+            service: text(part.service),
+            question: text(part.question),
+          })),
+        }
+      : {}),
+    ...(dto.clarificationOptions?.length
+      ? {
+          clarificationOptions: dto.clarificationOptions.map((option) => {
+            if (!dto.sources?.some((s) => s.id === option.sourceId && s.service === option.service))
+              return invalid();
+            return {
+              service: text(option.service),
+              sourceId: text(option.sourceId),
+              method: text(option.method),
+              path: text(option.path),
+              operationId: text(option.operationId),
+            };
+          }),
+        }
+      : {}),
     ...(dto.dependencyEdges?.length
       ? {
           dependencyEdges: dto.dependencyEdges.map((edge) => ({

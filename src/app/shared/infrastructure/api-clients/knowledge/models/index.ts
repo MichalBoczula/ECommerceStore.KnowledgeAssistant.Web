@@ -18,6 +18,10 @@ export interface Answer extends Parsable {
    */
   answerMode?: Answer_answerMode | null;
   /**
+   * The clarificationOptions property
+   */
+  clarificationOptions?: OperationChoice[] | null;
+  /**
    * The dependencyEdges property
    */
   dependencyEdges?: DependencyEdge[] | null;
@@ -61,6 +65,10 @@ export interface Answer extends Parsable {
    * The status property
    */
   status?: Answer_status | null;
+  /**
+   * The subquestions property
+   */
+  subquestions?: ServiceQuestion[] | null;
 }
 export type Answer_answerMode =
   (typeof Answer_answerModeObject)[keyof typeof Answer_answerModeObject];
@@ -388,6 +396,17 @@ export function createObservedResponseFromDiscriminatorValue(
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {OperationChoice}
+ */
+// @ts-ignore
+export function createOperationChoiceFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoOperationChoice;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {Query}
  */
 // @ts-ignore
@@ -439,6 +458,17 @@ export function createScenarioStepFromDiscriminatorValue(
   parseNode: ParseNode | undefined,
 ): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
   return deserializeIntoScenarioStep;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ServiceQuestion}
+ */
+// @ts-ignore
+export function createServiceQuestionFromDiscriminatorValue(
+  parseNode: ParseNode | undefined,
+): (instance?: Parsable) => Record<string, (node: ParseNode) => void> {
+  return deserializeIntoServiceQuestion;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -523,6 +553,11 @@ export function deserializeIntoAnswer(
     answerMode: (n) => {
       answer.answerMode = n.getEnumValue<Answer_answerMode>(Answer_answerModeObject);
     },
+    clarificationOptions: (n) => {
+      answer.clarificationOptions = n.getCollectionOfObjectValues<OperationChoice>(
+        createOperationChoiceFromDiscriminatorValue,
+      );
+    },
     dependencyEdges: (n) => {
       answer.dependencyEdges = n.getCollectionOfObjectValues<DependencyEdge>(
         createDependencyEdgeFromDiscriminatorValue,
@@ -559,6 +594,11 @@ export function deserializeIntoAnswer(
     },
     status: (n) => {
       answer.status = n.getEnumValue<Answer_status>(Answer_statusObject);
+    },
+    subquestions: (n) => {
+      answer.subquestions = n.getCollectionOfObjectValues<ServiceQuestion>(
+        createServiceQuestionFromDiscriminatorValue,
+      );
     },
   };
 }
@@ -877,6 +917,33 @@ export function deserializeIntoObservedResponse(
 }
 /**
  * The deserialization information for the current model
+ * @param OperationChoice The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoOperationChoice(
+  operationChoice: Partial<OperationChoice> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    method: (n) => {
+      operationChoice.method = n.getStringValue();
+    },
+    operationId: (n) => {
+      operationChoice.operationId = n.getStringValue();
+    },
+    path: (n) => {
+      operationChoice.path = n.getStringValue();
+    },
+    service: (n) => {
+      operationChoice.service = n.getStringValue();
+    },
+    sourceId: (n) => {
+      operationChoice.sourceId = n.getStringValue();
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
  * @param Query The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -885,6 +952,9 @@ export function deserializeIntoQuery(
   query: Partial<Query> | undefined = {},
 ): Record<string, (node: ParseNode) => void> {
   return {
+    operationSourceId: (n) => {
+      query.operationSourceId = n.getStringValue();
+    },
     question: (n) => {
       query.question = n.getStringValue();
     },
@@ -999,6 +1069,24 @@ export function deserializeIntoScenarioStep(
     },
     text: (n) => {
       scenarioStep.text = n.getStringValue();
+    },
+  };
+}
+/**
+ * The deserialization information for the current model
+ * @param ServiceQuestion The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoServiceQuestion(
+  serviceQuestion: Partial<ServiceQuestion> | undefined = {},
+): Record<string, (node: ParseNode) => void> {
+  return {
+    question: (n) => {
+      serviceQuestion.question = n.getStringValue();
+    },
+    service: (n) => {
+      serviceQuestion.service = n.getStringValue();
     },
   };
 }
@@ -1144,7 +1232,33 @@ export interface ObservedResponse extends Parsable {
    */
   statusCode?: number | null;
 }
+export interface OperationChoice extends Parsable {
+  /**
+   * The method property
+   */
+  method?: string | null;
+  /**
+   * The operationId property
+   */
+  operationId?: string | null;
+  /**
+   * The path property
+   */
+  path?: string | null;
+  /**
+   * The service property
+   */
+  service?: string | null;
+  /**
+   * The sourceId property
+   */
+  sourceId?: string | null;
+}
 export interface Query extends Parsable {
+  /**
+   * The operationSourceId property
+   */
+  operationSourceId?: string | null;
   /**
    * The question property
    */
@@ -1251,6 +1365,11 @@ export function serializeAnswer(
     return;
   }
   writer.writeEnumValue<Answer_answerMode>('answerMode', answer.answerMode);
+  writer.writeCollectionOfObjectValues<OperationChoice>(
+    'clarificationOptions',
+    answer.clarificationOptions,
+    serializeOperationChoice,
+  );
   writer.writeCollectionOfObjectValues<DependencyEdge>(
     'dependencyEdges',
     answer.dependencyEdges,
@@ -1270,6 +1389,11 @@ export function serializeAnswer(
   writer.writeStringValue('snapshotId', answer.snapshotId);
   writer.writeCollectionOfObjectValues<Source>('sources', answer.sources, serializeSource);
   writer.writeEnumValue<Answer_status>('status', answer.status);
+  writer.writeCollectionOfObjectValues<ServiceQuestion>(
+    'subquestions',
+    answer.subquestions,
+    serializeServiceQuestion,
+  );
 }
 /**
  * Serializes information the current object
@@ -1578,6 +1702,27 @@ export function serializeObservedResponse(
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param OperationChoice The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeOperationChoice(
+  writer: SerializationWriter,
+  operationChoice: Partial<OperationChoice> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!operationChoice || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeStringValue('method', operationChoice.method);
+  writer.writeStringValue('operationId', operationChoice.operationId);
+  writer.writeStringValue('path', operationChoice.path);
+  writer.writeStringValue('service', operationChoice.service);
+  writer.writeStringValue('sourceId', operationChoice.sourceId);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Query The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -1590,6 +1735,7 @@ export function serializeQuery(
   if (!query || isSerializingDerivedType) {
     return;
   }
+  writer.writeStringValue('operationSourceId', query.operationSourceId);
   writer.writeStringValue('question', query.question);
   writer.writeEnumValue<Query_service>('service', query.service);
   writer.writeStringValue('snapshotId', query.snapshotId);
@@ -1687,6 +1833,24 @@ export function serializeScenarioStep(
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param ServiceQuestion The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeServiceQuestion(
+  writer: SerializationWriter,
+  serviceQuestion: Partial<ServiceQuestion> | undefined | null = {},
+  isSerializingDerivedType: boolean = false,
+): void {
+  if (!serviceQuestion || isSerializingDerivedType) {
+    return;
+  }
+  writer.writeStringValue('question', serviceQuestion.question);
+  writer.writeStringValue('service', serviceQuestion.service);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param Snapshot The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -1762,6 +1926,16 @@ export function serializeValidationSection(
   }
   serializeAnswerSection(writer, validationSection, isSerializingDerivedType);
   writer.writeCollectionOfObjectValues<Rule>('rules', validationSection.rules, serializeRule);
+}
+export interface ServiceQuestion extends Parsable {
+  /**
+   * The question property
+   */
+  question?: string | null;
+  /**
+   * The service property
+   */
+  service?: string | null;
 }
 export interface Snapshot extends Parsable {
   /**

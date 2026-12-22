@@ -38,6 +38,15 @@ export class KnowledgeFacade {
   setQuestion(question: string) {
     this.store.dispatch(A.questionChanged({ question }));
   }
+  chooseOperation(operationSourceId: string) {
+    if (
+      this.canAsk() &&
+      this.askedQuestion() === this.question().trim() &&
+      this.answer()?.clarificationOptions?.some((option) => option.sourceId === operationSourceId)
+    ) {
+      this.store.dispatch(A.chooseOperation({ operationSourceId }));
+    }
+  }
   ask() {
     if (this.canAsk()) this.store.dispatch(A.ask());
   }

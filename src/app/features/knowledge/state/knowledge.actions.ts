@@ -12,6 +12,7 @@ export const KnowledgeActions = createActionGroup({
     'Snapshot Changed': props<{ snapshotId: string }>(),
     'Question Changed': props<{ question: string }>(),
     Ask: emptyProps(),
+    'Choose Operation': props<{ operationSourceId: string }>(),
     Answered: props<{ answer: Answer }>(),
     'Query Failed': props<{ error: string }>(),
   },
