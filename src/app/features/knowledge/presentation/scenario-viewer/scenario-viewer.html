@@ -1,0 +1,84 @@
+<div class="meta">
+  @if (section.executionStatus; as status) {
+    <span class="label">Allure</span>
+    <span class="status" [attr.data-status]="status">Observed run: {{ status }}</span>
+    @if (section.durationMs != null) {
+      <span class="time">{{ duration(section.durationMs) }}</span>
+    }
+  } @else {
+    <span class="label">BDD</span>
+    <span>Expected business behavior</span>
+  }
+</div>
+
+@if (section.steps?.length) {
+  <ol [attr.aria-label]="section.executionStatus ? 'Allure steps' : 'Gherkin steps'">
+    @for (step of section.steps; track $index) {
+      <li [style.padding-left.px]="indent(step.depth)">
+        <div class="step">
+          <span class="keyword">{{ step.keyword || $index + 1 }}</span>
+          <span class="instruction">{{ step.text }}</span>
+          @if (section.executionStatus && step.status) {
+            <span class="status" [attr.data-status]="step.status">{{ step.status }}</span>
+          }
+          @if (section.executionStatus && step.durationMs != null) {
+            <span class="time">{{ duration(step.durationMs) }}</span>
+          }
+        </div>
+        @if (step.rows?.length) {
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'Data for ' + step.text"
+          >
+            <table [attr.aria-label]="step.text">
+              <tbody>
+                @for (row of step.rows; track $index) {
+                  <tr>
+                    @for (cell of row; track $index) {
+                      <td>{{ cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @if (step.docString != null) {
+          <pre>{{ step.docString }}</pre>
+        }
+      </li>
+    }
+  </ol>
+} @else if (!section.executionStatus) {
+  <pre>{{ section.content }}</pre>
+} @else {
+  <p>No individual steps were recorded in this answer.</p>
+}
+@if (section.observedResponse; as response) {
+  <h4>Observed HTTP {{ response.statusCode }} · {{ response.operationId }}</h4>
+  <p>
+    {{ response.mediaType }} · Original response matched OpenAPI.
+    @if (response.redacted) {
+      Some values are masked or omitted.
+    }
+  </p>
+  <ka-json-viewer
+    [value]="response.body"
+    [label]="'Observed response for ' + response.operationId"
+  />
+  <details>
+    <summary>Allure execution and attachment</summary>
+    <pre>
+Run {{ response.executionId }}
+File {{ response.attachment }}
+SHA-256 {{ response.sha256 }}</pre>
+  </details>
+}
+@if (section.executionStatus || section.steps?.length) {
+  <details class="raw">
+    <summary>{{ section.executionStatus ? 'Raw execution data' : 'Scenario source text' }}</summary>
+    <pre>{{ section.content }}</pre>
+  </details>
+}

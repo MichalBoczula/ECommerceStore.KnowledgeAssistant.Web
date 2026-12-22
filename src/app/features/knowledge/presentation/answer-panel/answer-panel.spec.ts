@@ -117,6 +117,58 @@ describe('Answer panel', () => {
     expect(root.textContent).toContain('run-1');
     expect(root.querySelectorAll('ka-json-viewer')).toHaveLength(1);
   });
+  it('renders BDD tables and doc strings without treating source content as markup', async () => {
+    const { root } = await render({
+      sections: [
+        {
+          type: 'scenario',
+          title: 'Catalogue',
+          sourceIds: [],
+          content: 'Original BDD text',
+          steps: [
+            {
+              keyword: 'Given',
+              text: 'these phones',
+              rows: [
+                ['Name', 'Price'],
+                ['<img src=x>', '100'],
+              ],
+            },
+            { keyword: 'Then', text: 'the body is', docString: '{"count":1}' },
+          ],
+        },
+      ],
+    });
+    expect(root.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(root.querySelector('tbody')?.textContent).toContain('<img src=x>');
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.textContent).toContain('{"count":1}');
+    expect(root.querySelector('.status[data-status]')).toBeNull();
+    expect(root.querySelector<HTMLDetailsElement>('details.raw')?.open).toBe(false);
+  });
+  it('keeps elapsed time and nested step outcomes separate from the run status', async () => {
+    const { root } = await render({
+      sections: [
+        {
+          type: 'scenario',
+          title: 'Checkout',
+          sourceIds: [],
+          content: '{"steps":[]}',
+          executionStatus: 'broken',
+          durationMs: 1250,
+          steps: [
+            { keyword: 'When', text: 'I pay', status: 'failed', durationMs: 0 },
+            { text: 'Retry', status: 'skipped', depth: 1 },
+          ],
+        },
+      ],
+    });
+    expect(root.querySelector('.meta')?.textContent).toContain('1.25 s');
+    expect(root.querySelectorAll('.time')).toHaveLength(2);
+    expect(root.textContent).toContain('0 ms');
+    expect(root.querySelectorAll('[data-status="skipped"]')).toHaveLength(1);
+    expect(root.querySelector<HTMLDetailsElement>('details.raw')?.open).toBe(false);
+  });
   it('clears source/disclosure state when another answer arrives', async () => {
     const { root, fixture } = await render();
     (root.querySelector('ka-source-citations button') as HTMLButtonElement).click();

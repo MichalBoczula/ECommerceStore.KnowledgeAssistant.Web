@@ -1,4 +1,4 @@
-import { JsonViewer } from '../../../../shared/presentation/json-viewer/json-viewer';
+import { ScenarioViewer } from '../scenario-viewer/scenario-viewer';
 import {
   Component,
   ElementRef,
@@ -29,7 +29,7 @@ export function liveDocsUrl(value: string | null | undefined): string | null {
 
 @Component({
   selector: 'ka-answer-panel',
-  imports: [ContractViewer, SourceCitations, JsonViewer],
+  imports: [ContractViewer, SourceCitations, ScenarioViewer],
   templateUrl: './answer-panel.html',
   styleUrl: './answer-panel.scss',
 })

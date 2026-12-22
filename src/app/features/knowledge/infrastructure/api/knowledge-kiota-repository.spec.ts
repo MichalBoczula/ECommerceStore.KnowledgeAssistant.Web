@@ -98,6 +98,53 @@ describe('Knowledge Kiota repository', () => {
     const { repository } = setup(wire);
     expect((await firstValueFrom(repository.query(request))).sections).toEqual(wire.sections);
   });
+  it('keeps typed table rows and zero durations through Kiota', async () => {
+    const wire = {
+      ...demo,
+      sections: [
+        {
+          type: 'scenario',
+          title: 'BDD',
+          sourceIds: ['s1'],
+          content: 'definition',
+          executionStatus: null,
+          steps: [
+            {
+              text: 'products',
+              keyword: 'Given',
+              rows: [{ cells: ['Name', 'Price'] }, { cells: ['A', '10'] }],
+            },
+          ],
+        },
+        {
+          type: 'scenario',
+          title: 'Allure',
+          sourceIds: ['s2'],
+          content: 'execution',
+          executionStatus: 'skipped',
+          durationMs: 0,
+          steps: [{ text: 'lookup', status: 'skipped', durationMs: 0, depth: 1 }],
+        },
+      ],
+    };
+    const { repository } = setup(wire);
+    const { sections } = await firstValueFrom(repository.query(request));
+    expect(sections[0]).toMatchObject({
+      steps: [
+        {
+          keyword: 'Given',
+          rows: [
+            ['Name', 'Price'],
+            ['A', '10'],
+          ],
+        },
+      ],
+    });
+    expect(sections[1]).toMatchObject({
+      durationMs: 0,
+      steps: [{ depth: 1, status: 'skipped', durationMs: 0 }],
+    });
+  });
   it('maps generated problem+json errors by code and traceId', async () => {
     const { repository } = setup(
       {

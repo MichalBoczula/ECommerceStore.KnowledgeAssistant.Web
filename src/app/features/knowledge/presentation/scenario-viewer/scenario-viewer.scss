@@ -1,0 +1,152 @@
+:host {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.meta,
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.label,
+.keyword {
+  font-weight: 500;
+  color: var(--accent);
+}
+.label {
+  letter-spacing: 1px;
+  font-size: 11px;
+  text-transform: uppercase;
+  border-right: 1px solid var(--line);
+  padding-right: 9px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 3px 9px;
+  color: #514d58;
+  background: var(--surface-soft);
+}
+.status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+[data-status='passed'] {
+  color: #116449;
+  background: #e4f6ed;
+}
+[data-status='failed'],
+[data-status='broken'] {
+  color: #9e342b;
+  background: #fff0eb;
+}
+[data-status='skipped'] {
+  color: #7a5114;
+  background: #fff3d8;
+}
+.time {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.keyword {
+  flex: 0 0 52px;
+  font-size: 13px;
+}
+.instruction {
+  flex: 1 1 190px;
+  white-space: pre-wrap;
+}
+.scroll {
+  overflow: auto;
+  margin: 10px 0 2px 60px;
+  max-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+td {
+  padding: 7px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  min-width: 90px;
+}
+tr:first-child {
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+tr + tr {
+  border-top: 1px solid var(--line);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-soft);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  max-height: 380px;
+  overflow: auto;
+}
+details {
+  margin-top: 10px;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+h4 {
+  margin: 14px 0 0;
+}
+p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .scroll {
+    margin-left: 0;
+  }
+  .instruction {
+    flex-basis: calc(100% - 60px);
+  }
+  .step .status {
+    margin-left: 60px;
+  }
+}

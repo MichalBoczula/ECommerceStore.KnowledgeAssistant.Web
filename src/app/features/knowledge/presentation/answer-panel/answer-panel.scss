@@ -152,15 +152,6 @@ h3 {
   line-height: 1.7;
   margin: 0;
 }
-.scenario {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: var(--surface-soft);
-  padding: 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.7;
-}
 .limitations {
   margin: 24px 0;
   font-size: 12px;
@@ -295,9 +286,6 @@ h3 {
 .rule p {
   overflow-wrap: anywhere;
   min-width: 0;
-}
-.scenario-meta {
-  margin-bottom: 12px;
 }
 .source-panel article {
   scroll-margin-top: 20px;

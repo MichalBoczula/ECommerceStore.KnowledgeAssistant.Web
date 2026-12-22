@@ -52,10 +52,21 @@ export interface ObservedResponse {
   redacted: boolean;
   body: JsonValue;
 }
+export interface ScenarioStep {
+  text: string;
+  keyword?: string | null;
+  status?: string | null;
+  durationMs?: number | null;
+  depth?: number;
+  rows?: string[][];
+  docString?: string | null;
+}
 export interface ScenarioSection extends SectionBase {
   type: 'scenario';
   content: string;
   executionStatus?: string | null;
+  durationMs?: number | null;
+  steps?: ScenarioStep[];
   observedResponse?: ObservedResponse;
 }
 export type Section = ExplanationSection | ValidationSection | ContractSection | ScenarioSection;
