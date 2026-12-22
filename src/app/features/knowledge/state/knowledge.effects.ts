@@ -33,6 +33,7 @@ export class KnowledgeEffects {
       switchMap(([action, state]) => {
         const request: KnowledgeQuery = {
           question: state.askedQuestion,
+          ...(state.conversation ? { conversation: state.conversation } : {}),
           ...('operationSourceId' in action ? { operationSourceId: action.operationSourceId } : {}),
           service: state.service as KnowledgeQuery['service'],
           snapshotId: state.snapshotId,
@@ -54,7 +55,11 @@ export class KnowledgeEffects {
           catchError((error: unknown) =>
             of(A.queryFailed({ error: knowledgeErrorMessage(error) })),
           ),
-          takeUntil(this.actions.pipe(ofType(A.serviceChanged, A.snapshotChanged, A.loadCatalog))),
+          takeUntil(
+            this.actions.pipe(
+              ofType(A.newConversation, A.serviceChanged, A.snapshotChanged, A.loadCatalog),
+            ),
+          ),
         );
       }),
     ),

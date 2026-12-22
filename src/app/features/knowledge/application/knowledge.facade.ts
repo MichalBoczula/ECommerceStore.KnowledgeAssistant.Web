@@ -13,6 +13,10 @@ export class KnowledgeFacade {
   readonly askedQuestion = this.store.selectSignal(F.selectAskedQuestion);
   readonly loading = this.store.selectSignal(F.selectLoading);
   readonly error = this.store.selectSignal(F.selectError);
+  readonly conversation = this.store.selectSignal(F.selectConversation);
+  newConversation() {
+    this.store.dispatch(A.newConversation());
+  }
   readonly answer = this.store.selectSignal(F.selectAnswer);
   readonly currentSnapshot = computed(() =>
     this.catalog()?.snapshots.find((s) => s.id === this.snapshotId()),
