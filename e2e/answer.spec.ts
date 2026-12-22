@@ -23,7 +23,8 @@ async function prepare(page: Page, answer: Answer) {
           },
         ],
         answerMode: answer.answerMode,
-        retrievalMode: answer.retrievalMode,
+        retrievalMode:
+          answer.retrievalMode === 'dependency_graph' ? 'local_keyword' : answer.retrievalMode,
       },
     }),
   );
@@ -339,5 +340,50 @@ test('searches all services once and labels each service in the same snapshot', 
     'Products',
     'Payments',
   ]);
+  await noOverflow(page);
+});
+
+test('shows operation-specific GitHub and OpenAPI citations for a graph answer', async ({
+  page,
+}) => {
+  const answer = sample();
+  answer.service = 'all';
+  answer.retrievalMode = 'dependency_graph';
+  const git =
+    'https://github.com/example/orders/blob/' + answer.sources[0].commitSha + '/Client.cs#L29';
+  answer.sources = [
+    { ...answer.sources[0], id: 'caller', service: 'invoices', title: 'Client.cs:29', url: git },
+    { ...answer.sources[1], id: 'provider', title: 'Lookup phones' },
+  ];
+  answer.sections = [
+    {
+      type: 'explanation',
+      title: 'Orders / Invoices → Products',
+      content: 'Fallback',
+      sourceIds: ['caller', 'provider'],
+    },
+  ];
+  answer.dependencyEdges = [
+    {
+      caller: 'invoices',
+      provider: 'products',
+      method: 'POST',
+      path: '/mobile-phones/by-ids',
+      operationId: 'GetMobilePhonesByIds',
+      sourceIds: ['caller', 'provider'],
+    },
+  ];
+  const calls = await prepare(page, answer);
+  await page.locator('select[name=service]').selectOption('all');
+  await page.getByRole('button', { name: 'Try the dependency example' }).click();
+  await expect(page.locator('textarea')).toHaveValue('How does Payments depend on Products?');
+  await ask(page);
+  await expect(page.locator('.answer-badges')).toContainText('Dependency graph');
+  const row = page.locator('.dependency-operation');
+  await expect(row.locator('code')).toHaveText('POST /mobile-phones/by-ids');
+  await expect(row.locator('button')).toHaveCount(2);
+  await row.getByRole('button', { name: /Client.cs/ }).click();
+  await expect(page.getByRole('link', { name: /Open GitHub/ })).toHaveAttribute('href', git);
+  expect(calls()).toBe(1);
   await noOverflow(page);
 });

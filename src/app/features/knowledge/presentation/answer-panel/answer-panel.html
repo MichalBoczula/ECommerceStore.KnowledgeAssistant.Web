@@ -12,7 +12,11 @@
         answer.answerMode === 'evidence' ? 'Evidence view' : 'Model synthesis'
       }}</span>
       <span class="badge">{{
-        answer.retrievalMode === 'azure_hybrid' ? 'Hybrid retrieval' : 'Keyword retrieval'
+        answer.retrievalMode === 'dependency_graph'
+          ? 'Dependency graph'
+          : answer.retrievalMode === 'azure_hybrid'
+            ? 'Hybrid retrieval'
+            : 'Keyword retrieval'
       }}</span>
     </div>
   </div>
@@ -40,8 +44,13 @@
   @if (answer.status === 'not_found') {
     <div class="empty-answer">
       <span aria-hidden="true">⌕</span>
-      <h3>No supporting documentation found</h3>
-      <p>Try a specific operation name, another service or another documentation snapshot.</p>
+      @if (answer.retrievalMode === 'dependency_graph') {
+        <h3>No verified path found</h3>
+        <p>This snapshot does not establish the requested connection.</p>
+      } @else {
+        <h3>No supporting documentation found</h3>
+        <p>Try a specific operation name, another service or another documentation snapshot.</p>
+      }
     </div>
   }
   @if (answer.sections.length) {
@@ -54,56 +63,74 @@
     </div>
   }
   @for (section of answer.sections; track $index; let index = $index) {
+    @let edges = edgesFor(section);
     <details #answerSection class="answer-section" open>
       <summary>
         <span class="section-number">{{ index + 1 }}</span>
         <h3>
-          @if (answer.service === 'all') {
+          @if (answer.service === 'all' && answer.retrievalMode !== 'dependency_graph') {
             <span class="eyebrow">{{ serviceFor(section) }}</span
             ><br />
           }
           {{ section.title }}
         </h3>
-        <span class="section-kind">{{ sectionLabel(section) }}</span
+        <span class="section-kind">{{
+          edges.length ? 'Service dependency' : sectionLabel(section)
+        }}</span
         ><span class="toggle" aria-hidden="true"></span>
       </summary>
       <div class="section-content">
-        @switch (section.type) {
-          @case ('explanation') {
-            <p class="prose">{{ section.content }}</p>
-          }
-          @case ('validation') {
-            <div class="rule-list">
-              @for (rule of section.rules; track $index) {
-                <div class="rule">
-                  <code>{{ rule.field }}</code>
-                  <div>
-                    <p>{{ rule.description }}</p>
-                    <ka-source-citations
-                      [ids]="rule.sourceIds"
-                      [sources]="answer.sources"
-                      [compact]="true"
-                      [targetPrefix]="id + '-source-'"
-                      (selected)="showSource($event)"
-                    />
-                  </div>
-                </div>
-              }
+        @if (edges.length) {
+          @for (edge of edges; track $index) {
+            <div class="dependency-operation">
+              <code>{{ edge.method }} {{ edge.path }}</code>
+              <span>{{ edge.operationId }}</span>
+              <ka-source-citations
+                [ids]="edge.sourceIds"
+                [sources]="answer.sources"
+                [targetPrefix]="id + '-source-'"
+                (selected)="showSource($event)"
+              />
             </div>
           }
-          @case ('api_contract') {
-            <ka-contract-viewer [section]="section" />
+        } @else {
+          @switch (section.type) {
+            @case ('explanation') {
+              <p class="prose">{{ section.content }}</p>
+            }
+            @case ('validation') {
+              <div class="rule-list">
+                @for (rule of section.rules; track $index) {
+                  <div class="rule">
+                    <code>{{ rule.field }}</code>
+                    <div>
+                      <p>{{ rule.description }}</p>
+                      <ka-source-citations
+                        [ids]="rule.sourceIds"
+                        [sources]="answer.sources"
+                        [compact]="true"
+                        [targetPrefix]="id + '-source-'"
+                        (selected)="showSource($event)"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            @case ('api_contract') {
+              <ka-contract-viewer [section]="section" />
+            }
+            @case ('scenario') {
+              <ka-scenario-viewer [section]="section" />
+            }
           }
-          @case ('scenario') {
-            <ka-scenario-viewer [section]="section" />
-          }
+          <ka-source-citations
+            [ids]="section.sourceIds"
+            [sources]="answer.sources"
+            [targetPrefix]="id + '-source-'"
+            (selected)="showSource($event)"
+          />
         }
-        <ka-source-citations
-          [ids]="section.sourceIds"
-          [sources]="answer.sources"
-          [targetPrefix]="id + '-source-'"
-          (selected)="showSource($event)"
-        />
       </div>
     </details>
   }
@@ -157,7 +184,9 @@
               <code>{{ source.bundleSha256 }}</code>
             </details>
             @if (liveDocsUrl(source.url); as url) {
-              <a [href]="url" target="_blank" rel="noopener noreferrer">Open LiveDocs ↗</a>
+              <a [href]="url" target="_blank" rel="noopener noreferrer"
+                >{{ url.startsWith('https://github.com/') ? 'Open GitHub' : 'Open LiveDocs' }} ↗</a
+              >
             } @else {
               <p class="no-source-link">LiveDocs link not provided.</p>
             }

@@ -60,7 +60,7 @@
     <div class="submit-row">
       <span>
         @if (service() === 'all') {
-          Each service is searched separately in this snapshot.
+          Search services and their documented dependencies in this snapshot.
         } @else {
           Answers use the selected documentation snapshot.
         }</span
@@ -92,6 +92,11 @@
     <div class="starting-point">
       <span aria-hidden="true">{{ '{ }' }}</span>
       <p>Ask your first question to see business rules, contracts and their sources.</p>
+      @if (service() === 'all') {
+        <button type="button" (click)="facade.setQuestion('How does Payments depend on Products?')">
+          Try the dependency example ↗
+        </button>
+      }
       <button type="button" (click)="useExample()">Try the {{ exampleLabel() }} example ↗</button>
     </div>
   } @else if (!catalog() && !error()) {
