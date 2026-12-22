@@ -104,14 +104,34 @@
             {{ section.title }}
           </h3>
           <span class="section-kind">{{
-            edges.length ? 'Service dependency' : sectionLabel(section)
+            edges.length && answer.retrievalMode === 'dependency_graph'
+              ? 'Service dependency'
+              : sectionLabel(section)
           }}</span
           ><span class="toggle" aria-hidden="true"></span>
         </summary>
         <div class="section-content">
+          @if (
+            edges.length &&
+            answer.retrievalMode !== 'dependency_graph' &&
+            section.type === 'explanation'
+          ) {
+            <p class="prose">{{ section.content }}</p>
+            <ka-source-citations
+              [ids]="section.sourceIds"
+              [sources]="answer.sources"
+              [targetPrefix]="id + '-source-'"
+              (selected)="showSource($event)"
+            />
+          }
           @if (edges.length) {
             @for (edge of edges; track $index) {
               <div class="dependency-operation">
+                @if (answer.retrievalMode !== 'dependency_graph') {
+                  <strong
+                    >{{ serviceLabel(edge.caller) }} → {{ serviceLabel(edge.provider) }}</strong
+                  >
+                }
                 <code>{{ edge.method }} {{ edge.path }}</code>
                 <span>{{ edge.operationId }}</span>
                 <ka-source-citations
