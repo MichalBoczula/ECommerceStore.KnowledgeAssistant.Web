@@ -1,5 +1,5 @@
 import { serviceLabel } from '../../domain/model/catalog';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { KnowledgeFacade } from '../../application/knowledge.facade';
 import { AnswerPanel } from '../answer-panel/answer-panel';
@@ -34,7 +34,13 @@ export class KnowledgePage implements OnInit {
   changeSnapshot(value: string) {
     this.facade.changeSnapshot(value);
   }
+  private readonly panel = viewChild(AnswerPanel);
   ask() {
+    if (!this.canAsk()) return;
+    if (this.answer() && this.panel()?.navigate(this.question())) {
+      this.facade.setQuestion('');
+      return;
+    }
     this.facade.ask();
   }
   useExample() {

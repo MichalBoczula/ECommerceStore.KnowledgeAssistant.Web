@@ -105,11 +105,33 @@
         </div>
       </div>
     }
-    @for (section of answer.sections; track $index; let index = $index) {
+    @let part = parts[page() - 1];
+    @if (parts.length > 1) {
+      <nav class="parts" aria-label="Answer parts">
+        <div>
+          <strong #partStatus tabindex="-1" aria-live="polite">
+            Part {{ page() }} of {{ parts.length }} · Sections {{ part.start + 1 }}–{{
+              part.start + part.sections.length
+            }}
+          </strong>
+          <span>Type “part 2” or “część 2” to jump to a part.</span>
+          @if (pageError()) {
+            <span role="alert">{{ pageError() }}</span>
+          }
+        </div>
+        <button type="button" [disabled]="page() === 1" (click)="showPart(page() - 1)">
+          Previous part
+        </button>
+        <button type="button" [disabled]="page() === parts.length" (click)="showPart(page() + 1)">
+          Next part
+        </button>
+      </nav>
+    }
+    @for (section of part?.sections ?? []; track $index; let index = $index) {
       @let edges = edgesFor(section);
       <details #answerSection class="answer-section" open>
         <summary>
-          <span class="section-number">{{ index + 1 }}</span>
+          <span class="section-number">{{ part.start + index + 1 }}</span>
           <h3>
             @if (answer.service === 'all' && answer.retrievalMode !== 'dependency_graph') {
               <span class="eyebrow">{{ serviceFor(section) }}</span
@@ -201,6 +223,11 @@
         </div>
       </details>
     }
+  }
+  @if (page() < parts.length) {
+    <button class="more" type="button" (click)="showPart(page() + 1)">
+      Continue to part {{ page() + 1 }} of {{ parts.length }} →
+    </button>
   }
   @if (!inlineLimits && answer.limitations.length) {
     <aside class="limitations" [id]="id + '-limits'" tabindex="-1">

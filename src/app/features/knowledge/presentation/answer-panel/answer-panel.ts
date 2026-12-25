@@ -1,3 +1,4 @@
+import { answerParts, AnswerPart, requestedPart } from './answer-parts';
 import { serviceLabel } from '../../domain/model/catalog';
 import { ScenarioViewer } from '../scenario-viewer/scenario-viewer';
 import {
@@ -6,6 +7,7 @@ import {
   Input,
   output,
   OnChanges,
+  SimpleChanges,
   QueryList,
   signal,
   ViewChild,
@@ -63,7 +65,35 @@ export class AnswerPanel implements OnChanges {
       .map((source) => serviceLabel(source.service));
     return [...new Set(names)].join(' · ');
   }
-  ngOnChanges() {
+  @ViewChild('partStatus') private partStatus?: ElementRef<HTMLElement>;
+  parts: AnswerPart[] = [];
+  readonly page = signal(1);
+  readonly pageError = signal('');
+  ngOnChanges(changes: SimpleChanges) {
+    if (!changes['answer']) return;
+    this.parts = answerParts(this.answer.sections);
+    this.page.set(1);
+    this.pageError.set('');
+    this.resetSelection();
+  }
+  navigate(text: string): boolean {
+    if (this.parts.length < 2) return false;
+    const target = requestedPart(text, this.page());
+    if (target === undefined) return false;
+    this.showPart(target);
+    return true;
+  }
+  showPart(target: number) {
+    const valid = Number.isInteger(target) && target >= 1 && target <= this.parts.length;
+    this.pageError.set(valid ? '' : 'Choose a part from 1 to ' + this.parts.length + '.');
+    if (valid && target !== this.page()) {
+      this.page.set(target);
+      this.resetSelection();
+    }
+    this.partStatus?.nativeElement.focus({ preventScroll: true });
+    this.partStatus?.nativeElement.scrollIntoView?.({ block: 'start' });
+  }
+  private resetSelection() {
     this.selectedSource.set(null);
     this.citationTrigger = undefined;
     if (this.sourcePanel) this.sourcePanel.nativeElement.open = false;

@@ -545,3 +545,51 @@ test('keeps partial findings and their service citations together until scope ch
   await expect(page.locator('.citations')).not.toHaveCount(0);
   expect(calls()).toBe(2);
 });
+
+test('pages the same answer locally and keeps the original follow-up context', async ({ page }) => {
+  const answer = sample();
+  answer.conversation = {
+    snapshotId: answer.snapshotId,
+    service: answer.service,
+    topic: 'Phone validation',
+    lastQuestion: 'Show validation',
+    operationSourceIds: [],
+  };
+  answer.sections = Array.from({ length: 9 }, (_, i) => ({
+    type: 'explanation',
+    title: 'Finding ' + (i + 1),
+    content: 'Evidence ' + (i + 1),
+    sourceIds: [answer.sources[i % answer.sources.length].id],
+  }));
+  const calls = await prepare(page, answer);
+  await ask(page);
+  const parts = page.getByRole('navigation', { name: 'Answer parts' });
+  await expect(parts).toContainText('Part 1 of 3');
+  await expect(page.locator('.section-number')).toHaveText(['1', '2', '3', '4']);
+  await page.locator('#question').fill('Proszę zwróć mi 2 część materiałów');
+  await ask(page);
+  await expect(parts).toContainText('Part 2 of 3');
+  await expect(page.locator('.section-number')).toHaveText(['5', '6', '7', '8']);
+  await page.locator('.citations button').first().click();
+  await expect(page.locator('article.selected')).toHaveAttribute(
+    'data-source-id',
+    answer.sources[4 % answer.sources.length].id,
+  );
+  await page.getByRole('button', { name: 'Continue to part 3' }).click();
+  await expect(page.locator('article.selected')).toHaveCount(0);
+  await expect(page.locator('.section-number')).toHaveText(['9']);
+  await expect(parts.getByText('Next part')).toBeDisabled();
+  await page.locator('#question').fill('part 4');
+  await ask(page);
+  await expect(parts.getByRole('alert')).toContainText('1 to 3');
+  await parts.getByText('Previous part').click();
+  await expect(parts).toContainText('Part 2 of 3');
+  await noOverflow(page);
+  expect(calls()).toBe(1);
+  const request = page.waitForRequest('**/api/v1/query');
+  await page.locator('#question').fill('Explain the validation in part 2');
+  await ask(page);
+  expect((await request).postDataJSON().conversation).toEqual(answer.conversation);
+  await expect(parts).toContainText('Part 1 of 3');
+  expect(calls()).toBe(2);
+});
