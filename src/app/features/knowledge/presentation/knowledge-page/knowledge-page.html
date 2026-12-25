@@ -105,6 +105,21 @@
       [questionChanged]="question().trim() !== askedQuestion()"
       (operationChosen)="facade.chooseOperation($event)"
     />
+    @if (facade.suggestions(); as suggestions) {
+      <section class="follow-ups" aria-labelledby="follow-up-heading">
+        <h3 id="follow-up-heading">{{ suggestions.heading }}</h3>
+        @if (suggestions.hint) {
+          <p>{{ suggestions.hint }}</p>
+        }
+        <div>
+          @for (prompt of suggestions.questions; track prompt) {
+            <button type="button" (click)="facade.askSuggested(prompt)">
+              {{ prompt }} <span aria-hidden="true">↗</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
   } @else if (!loading() && !error() && catalog()) {
     <div class="starting-point">
       <span aria-hidden="true">{{ '{ }' }}</span>

@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { followUps } from './follow-ups';
 import { Store } from '@ngrx/store';
 import { KnowledgeActions as A } from '../state/knowledge.actions';
 import { knowledgeFeature as F } from '../state/knowledge.feature';
@@ -18,6 +19,24 @@ export class KnowledgeFacade {
     this.store.dispatch(A.newConversation());
   }
   readonly answer = this.store.selectSignal(F.selectAnswer);
+  readonly suggestions = computed(() => {
+    const answer = this.answer();
+    const draft = this.question().trim();
+    if (
+      !answer ||
+      this.loading() ||
+      answer.service !== this.service() ||
+      answer.snapshotId !== this.snapshotId() ||
+      (draft && draft !== this.askedQuestion())
+    )
+      return null;
+    return followUps(answer, this.askedQuestion());
+  });
+  askSuggested(question: string) {
+    if (!this.suggestions()?.questions.includes(question)) return;
+    this.setQuestion(question);
+    this.ask();
+  }
   readonly currentSnapshot = computed(() =>
     this.catalog()?.snapshots.find((s) => s.id === this.snapshotId()),
   );

@@ -294,3 +294,35 @@ footer {
   border-radius: 8px;
   cursor: pointer;
 }
+.follow-ups {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 24px;
+  h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0 0 12px;
+  }
+  p {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 10px 14px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  button:hover {
+    border-color: var(--accent);
+  }
+}
