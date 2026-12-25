@@ -593,3 +593,43 @@ test('pages the same answer locally and keeps the original follow-up context', a
   await expect(parts).toContainText('Part 1 of 3');
   expect(calls()).toBe(2);
 });
+
+test('offers scoped questions on demand without replacing a draft or changing the snapshot', async ({
+  page,
+}) => {
+  const answer = sample();
+  const operation = contract(answer);
+  operation.method = 'GET';
+  operation.parameters = [{ in: 'query', name: 'amount', schema: { type: 'integer' } }];
+  answer.conversation = {
+    snapshotId: answer.snapshotId,
+    service: answer.service,
+    topic: 'Jak pobrać telefony?',
+    lastQuestion: '',
+    operationSourceIds: operation.sourceIds,
+  };
+  const calls = await prepare(page, answer);
+  await page.locator('#question').fill(answer.conversation.topic);
+  await ask(page);
+  const prompts = page.getByRole('region', { name: 'Dopytaj o szczegóły' });
+  const button = prompts.getByRole('button', { name: 'Co jeśli amount wynosi 0?' });
+  await expect(button).toBeVisible();
+  expect(calls()).toBe(1);
+  await noOverflow(page);
+  await page.locator('#question').fill('My unsent draft');
+  await expect(prompts).toHaveCount(0);
+  await page.locator('#question').clear();
+  const request = page.waitForRequest('**/api/v1/query');
+  await button.click();
+  expect((await request).postDataJSON()).toEqual({
+    service: answer.service,
+    snapshotId: answer.snapshotId,
+    conversation: answer.conversation,
+    question: 'Co jeśli amount wynosi 0?',
+  });
+  await expect(prompts).toBeVisible();
+  await expect(button).toHaveCount(0);
+  expect(calls()).toBe(2);
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(prompts).toHaveCount(0);
+});
