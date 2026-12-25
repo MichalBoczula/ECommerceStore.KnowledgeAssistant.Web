@@ -127,7 +127,7 @@
         </button>
       </nav>
     }
-    @for (section of part?.sections ?? []; track section; let index = $index) {
+    @for (section of part?.sections ?? []; track $index; let index = $index) {
       @let edges = edgesFor(section);
       <details #answerSection class="answer-section" open>
         <summary>
